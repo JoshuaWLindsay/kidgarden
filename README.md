@@ -34,3 +34,15 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+### Falcon Racing demo
+
+Open `/falcon-racing` or choose **Falcon Racing (3D)** on `/games`.
+The demo uses the supplied animated Pip GLB in `public/models/falcon/`.
+Steer with WASD or arrow keys; hold Space or Shift to boost; use P to pause
+and R to restart. Touch steering and boost buttons are also available.
+Clear 12 rings in order. A missed ring costs three seconds and returns Pip
+to that ring's approach. Boost recharges when released. Best times persist
+in browser local storage when available. Leaving the window pauses the race.
+
+Run `node scripts/test-falcon-race.cjs` for ring-crossing and time-format checks.

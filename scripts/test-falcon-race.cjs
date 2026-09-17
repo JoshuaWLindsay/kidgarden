@@ -1,0 +1,20 @@
+const assert = require('node:assert/strict');
+const ts = require('typescript');
+const fs = require('node:fs');
+const source = fs.readFileSync(require('node:path').join(__dirname, '../lib/falcon-race.ts'), 'utf8');
+const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+const mod = { exports: {} };
+new Function('exports', 'module', compiled)(mod.exports, mod);
+const { crossesRing, COURSE, formatTime } = mod.exports;
+const ring = { x: 0, y: 8, z: -32 };
+assert.equal(crossesRing({ x: 0, y: 8, z: -30 }, { x: 0, y: 8, z: -34 }, ring), true);
+assert.equal(crossesRing({ x: 8, y: 8, z: -30 }, { x: 8, y: 8, z: -34 }, ring), false);
+assert.equal(crossesRing({ x: 0, y: 8, z: 0 }, { x: 0, y: 8, z: -10 }, ring), null);
+assert.equal(crossesRing({ x: 0, y: 8, z: -33 }, { x: 0, y: 8, z: -40 }, ring), null);
+// A fast diagonal segment crosses at the center even though its end lies outside.
+assert.equal(crossesRing({ x: -10, y: 8, z: -22 }, { x: 10, y: 8, z: -42 }, ring), true);
+assert.equal(formatTime(59.999), '1:00.00');
+assert.equal(formatTime(0), '0:00.00');
+assert.equal(COURSE.length, 12);
+for (let i = 1; i < COURSE.length; i++) assert.ok(COURSE[i].z < COURSE[i - 1].z);
+console.log('Falcon course checks passed: hits, misses, fast crossings, ordering, and timer formatting.');

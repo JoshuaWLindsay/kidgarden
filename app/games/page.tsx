@@ -7,6 +7,7 @@ const gameLinks = [
   { href: '/pollinator-path', label: '🐝 Pollinator Path (Maze)' },
   { href: '/memory-match', label: '🐹 Garden Memory Match' },
   { href: '/tic-tac-toe', label: '🍅 Garden Tic-Tac-Toe' },
+  { href: '/falcon-racing', label: '🦅 Falcon Racing (3D)' },
   { href: '/hawk-garden', label: '🦅 Hawk Garden' },
   { href: '/shark-frenzy', label: '🦈 Shark Frenzy' },
 ];
