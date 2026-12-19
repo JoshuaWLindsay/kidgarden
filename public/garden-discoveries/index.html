@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Explore Garden · Kid Garden</title>
+<meta name="theme-color" content="#173e32">
+<meta name="description" content="Find six garden friends and follow a bumblebee from flower to flower to discover pollination.">
+<link rel="preload" href="garden.webp" as="image">
+<link rel="preload" href="bunny.webp" as="image">
+<link rel="stylesheet" href="garden.css">
+</head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M5 9v11q0 1 1 1h4v-7h4v7h4q1 0 1-1V9"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></symbol>
+<symbol id="glass" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5.5 5.5M7 10h6m-3-3v6"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 13 5 5L20 6"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="leaf" viewBox="0 0 55 46"><path d="M53 40C35 36 16 23 8 10M36 33Q25 21 33 4Q47 13 36 33M24 26Q8 28 2 15Q17 13 24 26M48 38Q30 48 20 38Q34 30 48 38" fill="currentColor" stroke-width="1.4"/></symbol>
+<symbol id="touch" viewBox="0 0 24 24"><path d="M8 12V5a2 2 0 0 1 4 0v6-2a2 2 0 0 1 4 .3V11a2 2 0 0 1 4 1v4q0 6-6 6h-2q-3 0-5-3l-4-5q-1.5-2 1-3 1 0 4 3z"/></symbol>
+</defs></svg>
+<main>
+<div id="window" tabindex="0" aria-label="Garden panorama. Tap scenery to move closer. Drag or use the arrow keys to look around. Tab to a garden friend.">
+<div id="world"><img src="garden.webp" draggable="false" alt="A sunny garden with a bee on a pink flower, a monarch butterfly, two guinea pigs grazing on grass by a stone path, a bunny nibbling clover, a frog on a lily pad and a mossy log."><span id="snack" aria-hidden="true"></span></div>
+</div>
+<header>
+<a class="round" href="/" target="_top" aria-label="Kid Garden home" title="Kid Garden home"><svg><use href="#home"/></svg></a>
+<h1><svg><use href="#leaf"/></svg>Explore Garden<svg><use href="#leaf"/></svg></h1>
+<button id="journal" aria-label="Open discovery book"><svg><use href="#book"/></svg><span id="count">0 / 6</span></button>
+</header>
+<footer>
+<button id="clues" aria-pressed="false" aria-controls="world"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM9 20h6m-5 3h4"/></svg><span id="clueText">Show clues</span></button>
+<div class="hint"><svg><use href="#touch"/></svg><span id="hint">Tap to get closer</span></div>
+<button id="loupe" class="round" aria-label="Magnifying glass" title="Magnifying glass" aria-pressed="false"><svg><use href="#glass"/></svg></button><div class="zooms"><button id="out" aria-label="Zoom out"><svg><use href="#minus"/></svg></button><span></span><button id="in" aria-label="Zoom in"><svg><use href="#plus"/></svg></button></div>
+</footer>
+</main>
+<dialog id="detail" aria-labelledby="heading">
+<button id="close" class="round" aria-label="Close"><svg><use href="#x"/></svg></button>
+<section id="story">
+<div class="frame"><button id="photo" aria-label="Magnify the picture" aria-pressed="false"><span id="picture"></span><span class="zoomLabel"><svg><use href="#glass"/></svg><span>Magnify</span></span></button></div>
+<article aria-live="polite">
+<div class="eyebrow" id="kicker"></div>
+<h2 id="heading"></h2><p id="body"></p>
+<div class="question" id="question"></div>
+<div class="nav"><button id="prev">Back</button><button id="next">Next</button></div>
+</article>
+</section>
+<section id="entries" hidden>
+<div class="eyebrow">Kid Garden</div><h2 id="bookTitle">Discovery book</h2>
+<p id="summary"></p><div id="list"></div>
+<h3 class="eyebrow" id="moreTitle">More to explore</h3>
+<nav id="more" aria-labelledby="moreTitle">
+<a href="/guinea-pig-garden" target="_top">🐹 Guinea Pig Garden</a>
+<a href="/garden-guardians" target="_top">⚔️ Garden Guardians</a>
+<a href="/garden-habitats" target="_top">🏡 Garden Habitats</a>
+<a href="/coloring-pages" target="_top">🖍️ Coloring Pages</a>
+</nav>
+</section>
+</dialog>
+<script src="garden.js"></script>
+</body>
+</html>
