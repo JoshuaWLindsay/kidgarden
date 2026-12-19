@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { BEST_TIME_KEY, COURSE, crossesRing, formatTime, RING_RADIUS } from '@/lib/falcon-race';
+import { DEFAULT_WING_STROKES, FalconFlightAudio, findWingStrokes, passedCue, SOUND_PREF_KEY } from '@/lib/falcon-audio';
 
 type Phase = 'loading' | 'ready' | 'racing' | 'paused' | 'finished' | 'error';
 type Hud = { phase: Phase; time: number; rings: number; boost: number; speed: number; message: string };
@@ -15,6 +16,22 @@ export default function FalconRacingGame() {
   const [hud, setHud] = useState<Hud>(initial);
   const [best, setBest] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [soundOn, setSoundOn] = useState(true);
+  const soundWanted = useRef(true);
+  const audio = useRef<FalconFlightAudio | null>(null);
+  const setSound = useCallback((on: boolean) => {
+    soundWanted.current = on;
+    setSoundOn(on);
+    audio.current?.setMuted(!on);
+    try { localStorage.setItem(SOUND_PREF_KEY, on ? 'on' : 'off'); } catch { /* The choice still lasts for this visit. */ }
+  }, []);
+
+  // Sound is on unless this browser remembers the player turning it off.
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(SOUND_PREF_KEY) === 'off') { soundWanted.current = false; setSoundOn(false); }
+    } catch { /* Storage is optional. */ }
+  }, []);
 
   useEffect(() => {
     const container = mount.current!;
@@ -38,6 +55,8 @@ export default function FalconRacingGame() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(renderer.domElement);
+    const sound = new FalconFlightAudio(!soundWanted.current);
+    audio.current = sound;
     renderer.domElement.setAttribute('aria-label', '3D falcon racing course. Steer with arrow keys or W A S D.');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#91cde5');
@@ -84,6 +103,9 @@ export default function FalconRacingGame() {
     let mixer: THREE.AnimationMixer | undefined;
     let active: THREE.AnimationAction | undefined;
     const actions: Record<string, THREE.AnimationAction> = {};
+    // When in the Flap loop each wing stroke happens, so its sound lands on the movement.
+    let strokes = DEFAULT_WING_STROKES;
+    let flapClock: number | null = null;
     const animateBird = (name: string) => {
       const next = actions[name];
       if (!next || next === active) return;
@@ -108,6 +130,22 @@ export default function FalconRacingGame() {
       gltf.scene.scale.setScalar(1.05);
       gltf.scene.position.y = -0.8;
       bird.add(gltf.scene);
+      // Play the Flap clip through once, unseen, and note how high the wing tip is at each moment.
+      const flapClip = gltf.animations.find((clip) => clip.name === 'Flap');
+      const wingTip = gltf.scene.getObjectByName('tipL');
+      if (flapClip && wingTip) {
+        const probe = new THREE.AnimationMixer(gltf.scene);
+        probe.clipAction(flapClip).play();
+        const at = new THREE.Vector3();
+        const heights = Array.from({ length: 40 }, (_, i) => {
+          probe.setTime((i / 40) * flapClip.duration);
+          gltf.scene.updateMatrixWorld(true);
+          return wingTip.getWorldPosition(at).y;
+        });
+        probe.stopAllAction();
+        probe.uncacheRoot(gltf.scene);
+        strokes = findWingStrokes(heights, flapClip.duration) ?? DEFAULT_WING_STROKES;
+      }
       mixer = new THREE.AnimationMixer(gltf.scene);
       gltf.animations.forEach((clip) => { actions[clip.name] = mixer!.clipAction(clip); });
       animateBird('Glide');
@@ -131,12 +169,14 @@ export default function FalconRacingGame() {
       exhausted = false;
       rings.forEach((ring) => { ring.visible = true; });
       container.focus();
+      sound.startFlight();
       publish();
     };
     const pause = () => {
       if (state.phase !== 'racing' && state.phase !== 'paused') return;
       state.phase = state.phase === 'racing' ? 'paused' : 'racing';
       keys.clear();
+      if (state.phase === 'paused') sound.pause(); else sound.resume();
       publish();
     };
     controls.current = { start, pause, key: (code, pressed) => { if (pressed) keys.add(code); else keys.delete(code); } };
@@ -147,6 +187,7 @@ export default function FalconRacingGame() {
       if (!event.repeat && (event.code === 'KeyP' || event.code === 'Escape')) pause();
       if (!event.repeat && event.code === 'Enter' && (state.phase === 'ready' || state.phase === 'finished')) start();
       if (!event.repeat && event.code === 'KeyR') start();
+      if (!event.repeat && event.code === 'KeyM') setSound(!soundWanted.current);
     };
     const keyup = (event: KeyboardEvent) => { keys.delete(event.code); };
     const loseFocus = () => { keys.clear(); if (state.phase === 'racing') pause(); };
@@ -166,6 +207,7 @@ export default function FalconRacingGame() {
       event.preventDefault();
       state.phase = 'error';
       state.message = 'The 3D view was interrupted. Reload the sky to race again.';
+      sound.pause();
       publish();
     };
     renderer.domElement.addEventListener('webglcontextlost', contextLost);
@@ -188,6 +230,7 @@ export default function FalconRacingGame() {
         if (state.boost === 0) exhausted = true;
         const speed = boosting ? 31 : 18;
         state.speed = speed;
+        sound.setBoost(boosting);
         velocity.lerp(new THREE.Vector2(x * 10, y * 8), 1 - Math.exp(-7 * dt));
         const from = position.clone();
         position.x = THREE.MathUtils.clamp(position.x + velocity.x * dt, -15, 15);
@@ -209,6 +252,7 @@ export default function FalconRacingGame() {
               try { localStorage.setItem(BEST_TIME_KEY, String(bestTime)); } catch { /* Session best remains available. */ }
             }
             keys.clear();
+            sound.finish();
             publish();
           }
         } else if (crossed === false) {
@@ -224,6 +268,23 @@ export default function FalconRacingGame() {
         bird.rotation.z *= Math.exp(-4 * dt);
       }
       if (state.phase !== 'paused') mixer?.update(dt);
+      // Wingbeats sound only while the Flap clip is the one playing, each stroke on its cue.
+      const flap = actions.Flap;
+      if (state.phase === 'racing' && flap && active === flap) {
+        const length = flap.getClip().duration;
+        if (flapClock !== null) {
+          for (const kind of ['down', 'up'] as const) {
+            const stroke = strokes[kind];
+            if (!passedCue(flapClock, flap.time, stroke.start % length)) continue;
+            const late = (flap.time - stroke.start + length) % length;
+            sound.wingStroke(kind, stroke.peak - stroke.start - late, stroke.end - stroke.peak, flap.getEffectiveWeight());
+          }
+        }
+        flapClock = flap.time;
+      } else if (state.phase !== 'paused' && flapClock !== null) {
+        flapClock = null;
+        sound.quietWings();
+      }
       bird.position.copy(position);
       if (state.phase === 'ready') bird.position.y += Math.sin(flightTime * 2) * 0.12;
       camera.position.set(position.x * 0.65, position.y + 3.4, position.z + 10);
@@ -245,12 +306,14 @@ export default function FalconRacingGame() {
       window.removeEventListener('blur', loseFocus);
       document.removeEventListener('visibilitychange', visibility);
       renderer.domElement.removeEventListener('webglcontextlost', contextLost);
+      audio.current = null;
+      sound.dispose();
       mixer?.stopAllAction();
       disposeObject(scene);
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [attempt]);
+  }, [attempt, setSound]);
 
   const touchControl = (code: string, label: string) => (
     <button key={code} aria-label={({ ArrowLeft: 'Steer left', ArrowRight: 'Steer right', ArrowUp: 'Fly up', ArrowDown: 'Fly down', Space: 'Boost' } as Record<string, string>)[code]} className="touch-none rounded-xl border border-white/20 bg-slate-800 px-4 py-3 font-bold text-white active:bg-sky-700"
@@ -281,8 +344,8 @@ export default function FalconRacingGame() {
         </div>}
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-4 text-sm text-slate-300">
-        <p><strong className="text-white">WASD / arrows</strong> steer · <strong className="text-white">Space / Shift</strong> boost · <strong className="text-white">P</strong> pause · <strong className="text-white">R</strong> restart</p>
-        <div className="flex gap-2"><button disabled={hud.phase !== 'racing' && hud.phase !== 'paused'} className="rounded-lg border border-white/20 px-4 py-2 disabled:opacity-40" onClick={() => { controls.current.pause(); mount.current?.focus(); }}>{hud.phase === 'paused' ? 'Resume' : 'Pause'}</button><button disabled={hud.phase === 'loading' || hud.phase === 'error'} className="rounded-lg border border-white/20 px-4 py-2 disabled:opacity-40" onClick={() => controls.current.start()}>Restart</button></div>
+        <p><strong className="text-white">WASD / arrows</strong> steer · <strong className="text-white">Space / Shift</strong> boost · <strong className="text-white">P</strong> pause · <strong className="text-white">R</strong> restart · <strong className="text-white">M</strong> sound</p>
+        <div className="flex gap-2"><button disabled={hud.phase !== 'racing' && hud.phase !== 'paused'} className="rounded-lg border border-white/20 px-4 py-2 disabled:opacity-40" onClick={() => { controls.current.pause(); mount.current?.focus(); }}>{hud.phase === 'paused' ? 'Resume' : 'Pause'}</button><button disabled={hud.phase === 'loading' || hud.phase === 'error'} className="rounded-lg border border-white/20 px-4 py-2 disabled:opacity-40" onClick={() => controls.current.start()}>Restart</button><button className="rounded-lg border border-white/20 px-4 py-2" onClick={() => { setSound(!soundOn); if (hud.phase === 'racing') mount.current?.focus(); }}>{soundOn ? 'Sound: On' : 'Sound: Off'}</button></div>
       </div>
       <div className="mt-4 flex flex-wrap justify-center gap-2" aria-label="Touch flight controls">{touchControl('ArrowLeft', '←')}{touchControl('ArrowUp', '↑')}{touchControl('ArrowDown', '↓')}{touchControl('ArrowRight', '→')}{touchControl('Space', 'Boost')}</div>
       <p className="mt-4 text-center text-xs text-slate-400">Boost recharges when released. Best time is saved on this browser when storage is available.</p>
