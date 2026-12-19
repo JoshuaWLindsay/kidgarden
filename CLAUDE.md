@@ -23,8 +23,20 @@ This is a children's garden-themed educational web app with interactive games.
 
 All pages live under `app/` using Next.js App Router conventions. Each subdirectory is a route with a `page.tsx`.
 
-- **Server components** (no `"use client"`) — used for static/display pages like the home page
+- **Server components** (no `"use client"`) — used for static/display pages like the games list
 - **Client components** (`"use client"`) — used for all interactive games, with `useState`/`useEffect`/`useRef`
+
+### Home (`/`)
+
+`app/page.tsx` is a full-screen iframe around the garden map in `public/garden-hub/` (plain HTML, CSS and JS, same pattern as Explore Garden below). The `destinations` array in `hub.js` is the directory of every activity route; keep it, and the five fallback anchors in `index.html`, in step with the routes under `app/`. The page sets no metadata of its own, so the title comes from `app/layout.tsx`.
+
+### Explore Garden (`/explore`)
+
+The exception to the conventions below. `app/explore/page.tsx` is a full-screen iframe around a self-contained static page in `public/garden-discoveries/` (plain HTML, CSS and JS — deliberately not React or Tailwind). The `pages` array in `garden.js` holds the discoveries' text, hotspot positions and image tiles. The "More to explore" links in `index.html` are the only links to `/guinea-pig-garden`, `/garden-guardians`, `/garden-habitats` and `/coloring-pages`; links inside the iframe need `target="_top"`.
+
+### Falcon Racing (`/falcon-racing`)
+
+Same pattern as Explore Garden: `app/falcon-racing/page.tsx` is a full-screen iframe around the static Alpine Lake race in `public/alpine-race/` (plain HTML, CSS and JS, no bundler). `race.js` holds the course and race rules and is covered by `node scripts/test-alpine-race.cjs`; `scene.js` and `birds.js` are ES modules that draw it in 3D with the three.js copy in `vendor/` (regenerate with `node scripts/vendor-alpine-three.cjs`), and `hud.js` draws the text on a 2D canvas above. The earlier three.js race (`components/FalconRacingGame.tsx`, `lib/falcon-race.ts`, `lib/falcon-audio.ts`) is kept but not mounted on any route; do not render both at once.
 
 ### Components
 

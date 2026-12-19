@@ -35,14 +35,47 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
-### Falcon Racing demo
+### Falcon Racing
 
 Open `/falcon-racing` or choose **Falcon Racing (3D)** on `/games`.
-The demo uses the supplied animated Pip GLB in `public/models/falcon/`.
-Steer with WASD or arrow keys; hold Space or Shift to boost; use P to pause
-and R to restart. Touch steering and boost buttons are also available.
-Clear 12 rings in order. A missed ring costs three seconds and returns Pip
-to that ring's approach. Boost recharges when released. Best times persist
-in browser local storage when available. Leaving the window pauses the race.
 
-Run `node scripts/test-falcon-race.cjs` for ring-crossing and time-format checks.
+The route shows the Alpine Lake race: Pip the peregrine against Ember the golden eagle
+and Jet the common swift, through twelve gold rings. It is a static page in
+`public/alpine-race/`, shown through an iframe by `app/falcon-racing/page.tsx`; open
+`/alpine-race/index.html` to view it on its own.
+Steer with WASD or arrow keys, hold Space or Shift to boost, P or Escape to pause, R to
+restart. On a touch screen, drag the left stick and hold Boost. A cleared ring restores
+boost; a miss briefly slows Pip. The speaker button switches wind and wing sounds. Best
+times persist in browser local storage when available.
+
+The lake is drawn in 3D with three.js (WebGL): `scene.js` builds the chase camera, water,
+islands and rings, and uses the painted mountains as the backdrop; `birds.js` builds the
+three feathered birds; `hud.js` draws titles and gauges on a canvas above. The rules in
+`race.js` and the sound in `audio.js` do not depend on how the race is drawn. The page has
+no bundler, so `vendor/` holds its own minified copy of three.js; after upgrading the
+`three` package, refresh it with `node scripts/vendor-alpine-three.cjs`.
+
+Run `node scripts/test-alpine-race.cjs` to simulate 54 races at three frame rates.
+
+#### Earlier 3D race (kept, not mounted)
+
+`components/FalconRacingGame.tsx` is the earlier three.js race. It is still in the project
+but no route renders it, so only one race runs. It uses the supplied animated Pip GLB in
+`public/models/falcon/`, the course logic in `lib/falcon-race.ts`, and the flight sound in
+`lib/falcon-audio.ts` (Web Audio, no audio files: wind that strengthens with boost, and
+wingbeats timed to the model's `Flap` clip). Run `node scripts/test-falcon-race.cjs` and
+`node scripts/test-falcon-audio.cjs` for its ring-crossing, timer and wingbeat-timing checks.
+
+### Home map
+
+The home page is an illustrated garden map: five places to tap (Games, Explore Garden,
+Falcon Racing, Coloring and Frog Invaders), an **All activities** directory of every route,
+and three tiny friends to find. It is a static page in `public/garden-hub/`, shown through an
+iframe by `app/page.tsx`; open `/garden-hub/index.html` to view it on its own. When a route is
+added or renamed, update the `destinations` list in `hub.js` (and the five anchors in
+`index.html` if it is one of the places on the map). Finds, visited places and the motion
+setting are kept in browser local storage under `kidgarden-hub-v1`.
+
+### Explore Garden
+
+Open `/explore` to tap through the garden panorama. It is a static page in `public/garden-discoveries/`, shown through an iframe by `app/explore/page.tsx`; open `/garden-discoveries/index.html` to view it on its own. The `pages` array in `garden.js` holds the text, hotspot positions and image tiles, and the "More to explore" links to the other garden pages are in `index.html`.
