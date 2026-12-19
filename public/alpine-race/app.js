@@ -24,7 +24,7 @@ function paint(){
  if(state==='intro')introText();else courseText();
 }
 function resetPad(){
- keys.clear();joy={x:0,y:0};boostHeld=false;stick.firstElementChild.style.transform='';
+ keys.clear();joy={x:0,y:0};boostHeld=false;stick.firstElementChild.style.transform='';$('boost').classList.remove('held');
 }
 function change(s){
  state=s;document.body.dataset.view=s;
@@ -81,11 +81,17 @@ function move(e){
  const len=Math.max(1,Math.hypot(x,y));joy={x:x/len,y:-y/len};
  stick.firstElementChild.style.transform='translate('+joy.x*r.width*.31+'px,'+(-joy.y*r.height*.31)+'px)';
 }
-stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);move(e)};
+stick.onpointerdown=e=>{e.preventDefault();stick.setPointerCapture(e.pointerId);move(e)};
 stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))move(e)};
 stick.onlostpointercapture=()=>{joy={x:0,y:0};stick.firstElementChild.style.transform=''};
-$('boost').onpointerdown=e=>{$('boost').setPointerCapture(e.pointerId);boostHeld=true};
-$('boost').onlostpointercapture=()=>{boostHeld=false};
+$('boost').onpointerdown=e=>{e.preventDefault();$('boost').setPointerCapture(e.pointerId);boostHeld=true;$('boost').classList.add('held')};
+$('boost').onlostpointercapture=()=>{boostHeld=false;$('boost').classList.remove('held')};
+// A held finger is how you steer and boost, so it must not select text, open the
+// browser's long-press menu or web search, or start a zoom.
+for(const el of [stick,$('boost'),sky])el.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('a'))e.preventDefault()});
+document.addEventListener('selectstart',e=>e.preventDefault());
+for(const name of ['gesturestart','gesturechange','dblclick'])document.addEventListener(name,e=>e.preventDefault());
 const held=(a,b)=>Number(keys.has(a)||keys.has(b));
 function draw(now){
  const dt=clamp((now-prev)/1000,0,.125);prev=now;

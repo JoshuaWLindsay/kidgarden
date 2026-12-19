@@ -1,10 +1,11 @@
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* Nothing in the game can be selected or long-pressed into a menu: held touches are the controls. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{margin:0;background:#0b3552;color:white;font-family:system-ui,sans-serif;user-select:none;overflow:hidden;touch-action:none}
 canvas,#veil{position:fixed;inset:0;width:100%;height:100%;display:block}
 #hud{pointer-events:none}
 button,a{font:700 15px system-ui;color:white;background:#06243bbd;cursor:pointer;border:1px solid #ffffff48;border-radius:30px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;touch-action:manipulation}
 button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:4px}
-button:hover,a:hover{filter:brightness(1.14)}
+@media(hover:hover){button:hover,a:hover{filter:brightness(1.14)}}
 #back,nav{position:fixed;top:max(14px,env(safe-area-inset-top))}
 #back{left:16px;padding:0 17px;z-index:1}
 nav{right:16px;display:flex;gap:8px}
@@ -28,7 +29,9 @@ h1{font:italic bold clamp(36px,6vh,54px)/1.1 Georgia,serif;margin:10px 0 18px}
 #stick{left:14px;width:clamp(90px,24vw,140px);aspect-ratio:1;background:#092d479c;border:2px solid #ffffff8e;display:grid;place-items:center}
 #stick span{display:block;background:#fff8dc;border-radius:50%;width:39%;aspect-ratio:1;pointer-events:none;box-shadow:0 1px 10px #092a44}
 #boost{right:14px;width:clamp(72px,19vw,105px);aspect-ratio:1;font-size:17px}
-#boost:active{filter:brightness(1.25);transform:translateY(3px)}
+/* The label is drawn by CSS so there is no word on the page for a long press to select or search. */
+#boost:after{content:'Boost'}
+#boost:active,#boost.held{filter:brightness(1.25);transform:translateY(3px)}
 @media(max-height:520px){#launch{top:79%}#start{min-height:38px}#how{font-size:11px;margin-top:8px}section{padding:12px}h1{margin:4px 0 8px;font-size:32px}#home{margin:0 auto}#results div{padding:4px}#results{margin-bottom:8px}}
 @media(max-width:500px){nav{gap:4px;right:9px}#start{padding:0 24px}#how{font-size:13px}#resume,#restart{padding:0 18px}}
 @media(max-height:380px){#launch{top:77%}#how{margin-top:6px;font-size:10px}#start{min-height:34px}#stick{width:92px}#boost{width:80px}#results p{margin:6px 0}#veil{padding:4px}}
