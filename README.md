@@ -79,3 +79,7 @@ setting are kept in browser local storage under `kidgarden-hub-v1`.
 ### Explore Garden
 
 Open `/explore` to tap through the garden panorama. It is a static page in `public/garden-discoveries/`, shown through an iframe by `app/explore/page.tsx`; open `/garden-discoveries/index.html` to view it on its own. The `pages` array in `garden.js` holds the text, hotspot positions and image tiles, and the "More to explore" links to the other garden pages are in `index.html`.
+
+### Memory Match, Tic-Tac-Toe and Coloring
+
+`/memory-match`, `/tic-tac-toe` and `/coloring-game` share one static page in `public/garden-play/`, shown through an iframe by each route; open `/garden-play/index.html#memory-match` (or `#tic-tac-toe`, `#coloring-game`) to view a game on its own. `games.js` holds the three games and the sticker book, and `art.js` draws the eight animal friends. Stickers are kept in browser local storage under `kidgarden-play-v1`; coloring pictures last only while the page is open, so **Save picture** downloads one as an SVG. The page background is the home map image, `public/garden-hub/map.webp`.

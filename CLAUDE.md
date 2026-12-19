@@ -38,6 +38,10 @@ The exception to the conventions below. `app/explore/page.tsx` is a full-screen 
 
 Same pattern as Explore Garden: `app/falcon-racing/page.tsx` is a full-screen iframe around the static Alpine Lake race in `public/alpine-race/` (plain HTML, CSS and JS, no bundler). `race.js` holds the course and race rules and is covered by `node scripts/test-alpine-race.cjs`; `scene.js` and `birds.js` are ES modules that draw it in 3D with the three.js copy in `vendor/` (regenerate with `node scripts/vendor-alpine-three.cjs`), and `hud.js` draws the text on a 2D canvas above. The earlier three.js race (`components/FalconRacingGame.tsx`, `lib/falcon-race.ts`, `lib/falcon-audio.ts`) is kept but not mounted on any route; do not render both at once.
 
+### Memory Match, Tic-Tac-Toe and Coloring (`/memory-match`, `/tic-tac-toe`, `/coloring-game`)
+
+Same pattern again: each of the three pages is a full-screen iframe around one static page, `public/garden-play/index.html`, and the part of the address after `#` (`#memory-match`, `#tic-tac-toe`, `#coloring-game`) picks the game. `games.js` holds all three games and the shared sticker book (local storage key `kidgarden-play-v1`); `art.js` draws the eight animal friends as SVG, used for cards, pieces, stickers and coloring pictures. `games.css` uses `public/garden-hub/map.webp` as its background, so keep that image. The tabs inside the page link to the three routes with `target="_top"`.
+
 ### Components
 
 - `components/TopRightNav.tsx` — navigation bar included on game pages for returning home
@@ -54,7 +58,7 @@ Same pattern as Explore Garden: `app/falcon-racing/page.tsx` is a full-screen if
 
 ### Game pattern
 
-Interactive games follow a consistent pattern:
+The React games (the ones not described above as static pages) follow a consistent pattern:
 1. `"use client"` directive at top
 2. TypeScript interfaces for game state (e.g., `Card`, `GameState`)
 3. State managed entirely with React hooks

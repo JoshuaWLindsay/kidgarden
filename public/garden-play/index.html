@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garden Games · Kid Garden</title>
+<link rel="stylesheet" href="games.css">
+</head>
+<body>
+<header>
+  <a id="home" class="pill" href="/" target="_top" aria-label="Kid Garden home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg><span>Kid Garden</span></a>
+  <nav aria-label="Choose a game" id="tabs"></nav>
+  <button class="pill" id="book" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="17" height="20" rx="3" fill="#ffd465"/><path d="M8 3v18M2 7h4m-4 5h4m-4 5h4m8-11 1.3 3.3L19 10l-2.8 2.3.7 3.7-2.9-1.9-3 1.9.8-3.7L9 10l3.7-.7Z"/></svg><span>Stickers</span><b id="total"></b></button>
+</header>
+<main id="game"></main>
+<dialog id="journal" aria-labelledby="journalTitle">
+<button id="close" aria-label="Close sticker book" class="pill">×</button>
+<h2 id="journalTitle">My stickers</h2>
+<p id="summary"></p><div id="stickers"></div>
+<p id="storage"></p>
+</dialog>
+<div role="status" id="notice"></div>
+<script src="art.js"></script>
+<script src="games.js"></script>
+</body>
+</html>
