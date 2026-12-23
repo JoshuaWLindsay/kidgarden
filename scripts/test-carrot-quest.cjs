@@ -9,14 +9,20 @@ const compiled = ts.transpileModule(source, {
 }).outputText;
 const game = {};
 new Function('exports', compiled)(game);
-const { begin, directions, mazes, play, trail } = game;
+const { begin, directions, mazes, play, trail, passages, scent } = game;
+const scene = {};
+const renderer = fs.readFileSync(path.join(__dirname, '../app/carrot-quest/scene.ts'), 'utf8');
+new Function('exports', 'require', ts.transpile(renderer, {
+  module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020,
+}))(scene, () => game);
 
 function follow(run, target) {
   const maze = mazes[run.level];
   for (const step of trail({ ...maze, carrot: target }, run.cell)) {
     const direction = directions.find(d => maze.paths[run.cell][d] === step);
     assert.ok(direction, 'Hint must use a real passage');
-    run = play(run, direction);
+    while (run.facing !== direction) run = play(run, 'right');
+    run = play(run, 'up');
     assert.equal(run.cell, step);
   }
   return run;
@@ -34,7 +40,33 @@ for (const [level, maze] of mazes.entries()) {
   for (const cell of visited) {
     for (const [i, direction] of directions.entries()) {
       const next = paths[cell][direction];
-      const moved = play({ ...run, cell }, direction);
+      const view = { ...run, cell, facing: direction };
+      const moved = play(view, 'up');
+      const { x, z, angle } = scene.pose(view);
+      const dx = Math.sin(angle), dz = -Math.cos(angle);
+      const wall = scene.cast(maze, x - dx * .29, z - dz * .29, dx, dz);
+      assert.equal(wall.depth < 1, next === undefined, 'Visible wall matches collision');
+      assert.equal(passages(view).includes('up'), next !== undefined);
+      if (cell !== carrot) {
+        for (const [turn, offset] of [['right', 1], ['down', 2], ['left', 3]]) {
+          const turned = play(view, turn);
+          assert.equal(turned.facing, directions[(i + offset) % 4]);
+          assert.equal(turned.cell, cell);
+          assert.equal(turned.eaten, view.eaten);
+          assert.equal(passages(view).includes(turn), passages(turned).includes('up'));
+        }
+        assert.equal(moved.blocked, next === undefined);
+        let sniffing = play(view, 'sniff');
+        for (const step of sniffing.hint) {
+          const action = scent(sniffing);
+          assert.ok(action);
+          if (action !== 'up') sniffing = play(sniffing, action);
+          assert.equal(scent(sniffing), 'up');
+          sniffing = play(sniffing, 'up');
+          assert.equal(sniffing.cell, step);
+        }
+        assert.equal(scent(sniffing), undefined);
+      }
       if (next === undefined || cell === carrot) {
         assert.equal(moved.cell, cell);
         continue;

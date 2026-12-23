@@ -106,12 +106,14 @@ the original PNGs for printing or downloading and to the online coloring game.
 
 ### Carrot Quest
 
-Open `/carrot-quest` or choose Carrot Quest by the treehouse ladder. Help Wilfred
-find the carrot in each of five magnetic tile mazes. Tap toward a passage, swipe,
-hold the on-screen arrows, or use WASD or the keyboard arrows. Sniff reveals the
-next three steps. Lettuce is optional, and restarting a maze keeps the previous
-mazes’ leaves.
+Open `/carrot-quest` by the treehouse ladder. Drag Wilfred out of his cage to the
+tiles, or select him and then the paw print. The view moves behind his ears.
+Tap the middle to walk, tap either side to turn, or swipe down to turn around.
+The arrow pad, keyboard arrows and WASD do the same thing. Hold forward to
+keep walking. Sniff highlights the next turn or step for three squares. Collect
+optional lettuce on the way to the carrot. Restart keeps earlier mazes’ leaves.
 
-`lib/carrot-quest.ts` builds the mazes and handles movement. The SVG board and
-controls live in `app/carrot-quest/`. Run `node scripts/test-carrot-quest.cjs` to
-check every passage, hint, pickup and level transition.
+`lib/carrot-quest.ts` builds the five mazes and handles movement. The canvas
+renderer in `app/carrot-quest/scene.ts` casts rays against the same passages
+used for movement. Run `node scripts/test-carrot-quest.cjs` to check camera
+visibility, controls, hints, pickups and level transitions.

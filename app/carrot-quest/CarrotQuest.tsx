@@ -1,12 +1,15 @@
 'use client';
 
 import Image from 'next/image';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronRight, RotateCcw, Volume2, VolumeX, Wind } from 'lucide-react';
+import { CornerUpLeft, CornerUpRight, Undo2, ArrowUp, ChevronRight, RotateCcw, Volume2, VolumeX, Wind } from 'lucide-react';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { begin, directions, mazes, play, type Direction } from '@/lib/carrot-quest';
+import { begin, directions, mazes, passages, play, scent, type Direction } from '@/lib/carrot-quest';
 import Board from './Board';
+import Treehouse from './Treehouse';
 
-const arrows = { up: ArrowUp, down: ArrowDown, left: ArrowLeft, right: ArrowRight };
+const arrows = { up: ArrowUp, down: Undo2, left: CornerUpLeft, right: CornerUpRight };
+const commands = { up: 'Walk forward', down: 'Turn around', left: 'Turn left', right: 'Turn right' };
+const openings = { up: 'ahead', down: 'behind', left: 'on the left', right: 'on the right' };
 const keys: Record<string, Direction> = {
   arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down',
   arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right',
@@ -44,6 +47,7 @@ function useChimes() {
 }
 
 export default function CarrotQuest() {
+  const [inside, setInside] = useState(false);
   const [run, act] = useReducer(play, 0, begin);
   const { sound, setSound, prepare, chime } = useChimes();
   const maze = mazes[run.level];
@@ -51,33 +55,52 @@ export default function CarrotQuest() {
   const final = run.level === mazes.length - 1;
   const held = useRef<number | undefined>(undefined);
   const nextButton = useRef<HTMLButtonElement>(null);
+  const forwardButton = useRef<HTMLButtonElement>(null);
 
   function release() {
     window.clearTimeout(held.current);
     held.current = undefined;
   }
 
+  const repeatWalk = useCallback(() => {
+    release();
+    function step() {
+      act('up');
+      held.current = window.setTimeout(step, 285);
+    }
+    held.current = window.setTimeout(step, 500);
+  }, []);
+
   useEffect(() => {
+    if (!inside || won) return;
     function keyDown(event: KeyboardEvent) {
-      if (won || event.metaKey || event.altKey || event.ctrlKey) return;
+      if (event.metaKey || event.altKey || event.ctrlKey) return;
       const direction = keys[event.key.toLowerCase()];
       if (!direction) return;
       event.preventDefault();
+      if (event.repeat) return;
       prepare();
       act(direction);
+      if (direction === 'up') repeatWalk();
+    }
+    function keyUp(event: KeyboardEvent) {
+      if (keys[event.key.toLowerCase()] === 'up') release();
     }
     window.addEventListener('keydown', keyDown);
+    window.addEventListener('keyup', keyUp);
     window.addEventListener('blur', release);
     return () => {
       release();
       window.removeEventListener('keydown', keyDown);
+      window.removeEventListener('keyup', keyUp);
       window.removeEventListener('blur', release);
     };
-  }, [won, prepare]);
+  }, [inside, won, prepare, repeatWalk]);
 
   useEffect(() => {
     if (won) nextButton.current?.focus({ preventScroll: true });
-  }, [won]);
+    else if (inside) forwardButton.current?.focus({ preventScroll: true });
+  }, [inside, won]);
 
   const last = useRef(run);
   useEffect(() => {
@@ -89,9 +112,11 @@ export default function CarrotQuest() {
     else if (run.hint.length > previous.hint.length) chime([392, 523]);
   }, [run, won, chime]);
 
-  const moves = directions.filter(dir => maze.paths[run.cell][dir] !== undefined);
-  const status = run.blocked ? 'Try a turn!' : run.hint.length
-    ? 'Follow the dots!' : 'Find the carrot!';
+  if (!inside) return <Treehouse enter={() => setInside(true)} />;
+  const moves = passages(run);
+  const hint = scent(run);
+  const status = hint ? commands[hint] + '!' : moves.length === 1 && moves[0] === 'down'
+    ? 'Turn around!' : run.blocked ? 'Try a turn!' : 'Find the carrot!';
   const total = run.previousLeaves + run.eaten.length;
 
   return (
@@ -105,9 +130,12 @@ export default function CarrotQuest() {
               <h2>{final ? 'Five carrots for Wilfred!' : 'Wilfred found it!'}</h2>
               <p>{final ? `You collected ${total} of ${mazes.length * 3} lettuce leaves.`
                 : `Maze ${run.level + 1} complete! ${run.eaten.length} of 3 leaves.`}</p>
-              <button ref={nextButton} className="garden-button gold" onClick={() => act('next')}
+              <button ref={nextButton} className="garden-button gold" onClick={() => {
+                act('next');
+                if (final) setInside(false);
+              }}
                 onKeyDown={event => { if (event.repeat) event.preventDefault(); }}>
-                {final ? 'Play again' : 'Next maze'} <ChevronRight />
+                {final ? 'Back to the treehouse' : 'Next maze'} <ChevronRight />
               </button>
             </div>
           </section>
@@ -120,17 +148,18 @@ export default function CarrotQuest() {
             <span><Image src="/carrot-quest/lettuce.webp" alt="Lettuce" width={28} height={28} unoptimized /> {run.eaten.length}/3</span>
           </div>
           <h2>{won ? 'Crunch, crunch!' : status}</h2>
-          <p>Swipe or use the arrows to guide Wilfred.</p>
+          <p>Tap the sides to turn. Tap the middle to walk.</p>
           <span className="sr-only" role="status">
-            {won ? 'Wilfred found the carrot.' : `${status} Row ${Math.floor(run.cell / maze.columns) + 1}, column ${run.cell % maze.columns + 1}. Go ${moves.join(' or ')}.`}
+            {won ? 'Wilfred found the carrot.' : `${status} Open paths ${moves.map(dir => openings[dir]).join(', ')}.`}
           </span>
         </div>
         <div className="quest-pad">
           {directions.map(dir => {
             const Arrow = arrows[dir];
             return (
-              <button key={dir} className="garden-button" style={{ gridArea: dir }}
-                aria-label={`Move ${dir}`} disabled={won}
+              <button key={dir} className={hint === dir ? 'garden-button gold' : 'garden-button'} style={{ gridArea: dir }}
+                ref={dir === 'up' ? forwardButton : null}
+                aria-label={commands[dir]} title={commands[dir]} disabled={won}
                 onPointerDown={event => {
                   if (!event.isPrimary || event.button !== 0) return;
                   // Keep a winning press from taking focus off the Next button.
@@ -138,12 +167,7 @@ export default function CarrotQuest() {
                   release();
                   event.currentTarget.setPointerCapture(event.pointerId);
                   act(dir);
-                  // Wait longer before the first repeat so a slow tap is one step.
-                  const repeat = () => {
-                    act(dir);
-                    held.current = window.setTimeout(repeat, 240);
-                  };
-                  held.current = window.setTimeout(repeat, 500);
+                  if (dir === 'up') repeatWalk();
                 }}
                 onLostPointerCapture={release}
                 onPointerUp={release}
@@ -157,7 +181,7 @@ export default function CarrotQuest() {
         </div>
         <div className="quest-tools">
           <button className="garden-button gold" disabled={won} onClick={() => act('sniff')}
-            title="Show the next three steps"><Wind aria-hidden="true" /> Sniff</button>
+            title="Guide Wilfred for three steps"><Wind aria-hidden="true" /> Sniff</button>
           <button className="garden-button soft" aria-label="Restart maze" title="Restart maze"
             onClick={() => { release(); act('restart'); }}><RotateCcw /></button>
           <button className="garden-button soft" aria-pressed={sound} aria-label="Sound"

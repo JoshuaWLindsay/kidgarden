@@ -4,7 +4,7 @@ import './quest.css';
 
 export const metadata = {
   title: 'Carrot Quest | Kid Garden',
-  description: 'Guide Wilfred the guinea pig through five magnetic tile mazes in the treehouse to find a carrot.',
+  description: 'Pick Wilfred up in the treehouse, then peek over his ears to find the carrot in five magnetic tile mazes.',
 };
 
 export default function CarrotQuestPage() {

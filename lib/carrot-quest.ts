@@ -65,13 +65,30 @@ export const mazes: Maze[] = [
 
 export function begin(level = 0, previousLeaves = 0) {
   return {
-    level, previousLeaves, cell: mazes[level].start, facing: 'down' as Direction,
+    level, previousLeaves, cell: mazes[level].start, facing: 'up' as Direction,
     eaten: [] as number[], hint: [] as number[], blocked: false,
   };
 }
 
 export type Run = ReturnType<typeof begin>;
 export type Action = Direction | 'sniff' | 'restart' | 'next';
+
+// Inputs are relative to Wilfred. Turning only changes the view, so a child
+// can look around at a junction without losing a sniff or picking up a leaf.
+export function heading(facing: Direction, input: Direction) {
+  return directions[(directions.indexOf(facing) + directions.indexOf(input)) % 4];
+}
+
+export function passages(run: Run) {
+  const paths = mazes[run.level].paths[run.cell];
+  return directions.filter(input => paths[heading(run.facing, input)] !== undefined);
+}
+
+export function scent(run: Run) {
+  if (!run.hint.length) return;
+  const paths = mazes[run.level].paths[run.cell];
+  return directions.find(input => paths[heading(run.facing, input)] === run.hint[0]);
+}
 
 export function play(run: Run, action: Action): Run {
   const maze = mazes[run.level];
@@ -83,10 +100,11 @@ export function play(run: Run, action: Action): Run {
   if (action === 'next') return run;
   if (action === 'sniff') return { ...run, hint: trail(maze, run.cell).slice(0, 3), blocked: false };
 
-  const cell = maze.paths[run.cell][action];
-  if (cell === undefined) return { ...run, facing: action, blocked: true };
+  if (action !== 'up') return { ...run, facing: heading(run.facing, action), blocked: false };
+  const cell = maze.paths[run.cell][run.facing];
+  if (cell === undefined) return run.blocked ? run : { ...run, blocked: true };
   return {
-    ...run, cell, facing: action, blocked: false,
+    ...run, cell, blocked: false,
     eaten: maze.leaves.includes(cell) && !run.eaten.includes(cell) ? [...run.eaten, cell] : run.eaten,
     hint: run.hint[0] === cell ? run.hint.slice(1) : [],
   };
