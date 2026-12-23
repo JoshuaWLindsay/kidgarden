@@ -1,5 +1,5 @@
 import HawkGardenGame from "@/components/HawkGardenGame";
-import TopRightNav from "@/components/TopRightNav";
+import GardenPage from "@/components/GardenPage";
 
 export const metadata = {
   title: "Hawk Garden – Protect the Carrots!",
@@ -8,11 +8,8 @@ export const metadata = {
 
 export default function HawkGardenPage() {
   return (
-    <div className="relative min-h-screen bg-gradient-to-b from-green-50 to-emerald-100 dark:from-green-950 dark:to-emerald-900">
-      <TopRightNav />
-      <main className="flex flex-col items-center py-12 px-4">
-        <HawkGardenGame />
-      </main>
-    </div>
+    <GardenPage title="Hawk Garden">
+      <HawkGardenGame />
+    </GardenPage>
   );
 }

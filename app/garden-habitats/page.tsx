@@ -1,126 +1,90 @@
-import TopRightNav from '@/components/TopRightNav';
-import Carousel from '@/components/Carousel';
+import FieldGuide from '@/components/FieldGuide';
 
-const habitatItems = [
+export const metadata = { title: 'Garden Habitats | Kid Garden' };
+
+const entries = [
   {
-    title: '1. Ponds or Water Features',
+    title: 'Garden pond',
     imageSrc: '/pond-habitat.png',
     imageAlt: 'Garden Pond with Wildlife',
-    description:
-      'Home to frogs, newts, dragonflies, water beetles, and a drinking spot for birds.',
-    bgColorClass: 'bg-blue-50 dark:bg-blue-900/40',
-    textColorClass: 'text-blue-700 dark:text-blue-200',
-    headingColorClass: 'text-blue-800 dark:text-blue-100',
+    description: 'Frogs, newts and water beetles live in and around the pond. Birds stop by for a drink.',
+    question: 'Where does a dragonfly grow up?',
+    answer: 'Underwater! Its young live in the pond.'
   },
   {
-    title: '2. Woodpiles and Log Stacks',
+    title: 'Woodpile',
     imageSrc: '/wood-pile-habitat.png',
     imageAlt: 'Garden Woodpile Habitat',
-    description:
-      'Perfect shelter for hedgehogs, insects, amphibians, spiders, and small mammals.',
-    bgColorClass: 'bg-amber-50 dark:bg-amber-900/40',
-    textColorClass: 'text-amber-700 dark:text-amber-200',
-    headingColorClass: 'text-amber-800 dark:text-amber-100',
+    description: 'The gaps between logs make cool, damp hiding places for beetles, spiders and other small animals.',
+    question: 'Why hide under a log?',
+    answer: 'It offers shade and shelter from hungry birds.'
   },
   {
-    title: '3. Compost Heaps',
+    title: 'Compost heap',
     imageSrc: '/compost-heap-habitat.png',
     imageAlt: 'Compost Heap Habitat',
-    description:
-      'A thriving ecosystem for worms, beetles, snails, hedgehogs, and reptiles.',
-    bgColorClass: 'bg-green-50 dark:bg-green-800',
-    textColorClass: 'text-green-700 dark:text-green-200',
-    headingColorClass: 'text-green-800 dark:text-green-100',
+    description: 'Worms, beetles and snails help break down old leaves and vegetable scraps. The finished compost feeds the garden soil.',
+    question: 'What happens to the old leaves?',
+    answer: 'Little by little, they become part of the compost.'
   },
   {
-    title: '4. Flower Beds and Wildflower Meadows',
+    title: 'Wildflower meadow',
     imageSrc: '/flower-bed-habitat.png',
     imageAlt: 'Wildflower Meadow Habitat',
-    description:
-      'Vital for bees, butterflies, ladybugs, spiders, and small mammals.',
-    bgColorClass: 'bg-purple-50 dark:bg-purple-900/40',
-    textColorClass: 'text-purple-700 dark:text-purple-200',
-    headingColorClass: 'text-purple-800 dark:text-purple-100',
+    description: 'Bees and butterflies visit flowers for nectar. Ladybugs and spiders hunt among the stems.',
+    question: 'What sticks to a bee as it visits flowers?',
+    answer: 'Tiny grains of pollen.'
   },
   {
-    title: '5. Shrubs and Bushes',
+    title: 'Shrubs and bushes',
     imageSrc: '/shrub-habitat.png',
     imageAlt: 'Garden Shrubs Habitat',
-    description:
-      'Shelter and nesting sites for birds, small mammals, and various insects.',
-    bgColorClass: 'bg-rose-50 dark:bg-rose-900/40',
-    textColorClass: 'text-rose-700 dark:text-rose-200',
-    headingColorClass: 'text-rose-800 dark:text-rose-100',
+    description: 'A thicket of branches gives a bird a place to tuck away its nest. Small animals shelter under the leaves.',
+    question: 'What hides a nest from view?',
+    answer: 'All those leaves and branches!'
   },
   {
-    title: '6. Trees',
+    title: 'Trees',
     imageSrc: '/tree-habitat.png',
     imageAlt: 'Garden Trees Habitat',
-    description:
-      'Home to birds, squirrels, insects, and bats. The canopy provides shelter and food.',
-    bgColorClass: 'bg-emerald-50 dark:bg-emerald-900/40',
-    textColorClass: 'text-emerald-700 dark:text-emerald-200',
-    headingColorClass: 'text-emerald-800 dark:text-emerald-100',
+    description: 'Birds, squirrels, insects and bats share a tree. Some live high up in the branches. Others hide in holes in the trunk.',
+    question: 'Where might a bat rest during the day?',
+    answer: 'Inside a hollow tree.'
   },
   {
-    title: '7. Rock Gardens and Stone Walls',
+    title: 'Rock garden',
     imageSrc: '/rock-garden-habitat.png',
     imageAlt: 'Rock Garden Habitat',
-    description:
-      'Excellent habitat for lizards, insects, spiders, and small mammals.',
-    bgColorClass: 'bg-stone-50 dark:bg-stone-800/50',
-    textColorClass: 'text-stone-700 dark:text-stone-200',
-    headingColorClass: 'text-stone-800 dark:text-stone-100',
+    description: 'Lizards warm up on sunny stones. Cool cracks below them give insects and spiders a hiding place.',
+    question: 'Where could a hot lizard cool down?',
+    answer: 'In a shady gap between the rocks.'
   },
   {
-    title: '8. Tall Grass Areas',
+    title: 'Tall grass',
     imageSrc: '/tall-grass-habitat.png',
     imageAlt: 'Tall Grass Habitat',
-    description:
-      'Perfect for grasshoppers, moths, butterflies, rodents, and hedgehogs.',
-    bgColorClass: 'bg-yellow-50 dark:bg-yellow-900/30',
-    textColorClass: 'text-yellow-700 dark:text-yellow-200',
-    headingColorClass: 'text-yellow-800 dark:text-yellow-100',
+    description: 'Grasshoppers, moths and butterflies hide between tall stems. Small mammals make paths underneath.',
+    question: 'Why might a green grasshopper be hard to see?',
+    answer: 'It blends in with the grass.'
   },
   {
-    title: '9. Bird Boxes and Feeders',
+    title: 'Bird boxes',
     imageSrc: '/bird-box-habitat.png',
     imageAlt: 'Bird Boxes Habitat',
-    description: 'Nesting and feeding sites for various bird species.',
-    bgColorClass: 'bg-sky-50 dark:bg-sky-900/40',
-    textColorClass: 'text-sky-700 dark:text-sky-200',
-    headingColorClass: 'text-sky-800 dark:text-sky-100',
+    description: 'A bird box gives some birds a sheltered place to build a nest. A nearby feeder can provide food.',
+    question: 'What might a bird bring to its box?',
+    answer: 'Soft grass, moss or feathers for its nest.'
   },
   {
-    title: '10. Insect Hotels or Bug Houses',
+    title: 'Bug hotel',
     imageSrc: '/bug-hotel-habitat.png',
     imageAlt: 'Insect Hotel Habitat',
-    description:
-      'Shelter for bees, ladybugs, spiders, and other beneficial insects.',
-    bgColorClass: 'bg-orange-50 dark:bg-orange-900/40',
-    textColorClass: 'text-orange-700 dark:text-orange-200',
-    headingColorClass: 'text-orange-800 dark:text-orange-100',
-  },
+    description: 'Little holes and hollow stems provide shelter for solitary bees, ladybugs and other garden helpers.',
+    question: 'What could a bee do in a hollow stem?',
+    answer: 'Some bees build tiny nests inside.'
+  }
 ];
 
 export default function GardenHabitats() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 relative bg-gradient-to-b from-green-50 to-emerald-100 dark:from-green-900 dark:to-emerald-800">
-      <TopRightNav />
-
-      <main className="flex flex-col gap-[32px] row-start-2 items-center max-w-4xl">
-        <h1 className="text-3xl md:text-4xl font-bold flex items-center gap-3 text-green-800 dark:text-green-200">
-          <span>🏡</span> Garden Habitats <span>🐞</span>
-        </h1>
-        <p className="mt-4 text-lg text-center text-green-700 dark:text-green-300">
-          🌱 Discover the wonderful homes for wildlife in our gardens! Every
-          pond, woodpile, and patch of tall grass is a cozy home for creatures
-          big and small. 🐞
-        </p>
-
-        {/* Carousel Component */}
-        <Carousel items={habitatItems} autoSlide={true} />
-      </main>
-    </div>
-  );
+  return <FieldGuide title="Garden Habitats" entries={entries} />;
 }

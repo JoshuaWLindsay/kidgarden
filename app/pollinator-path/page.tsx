@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import TopRightNav from "@/components/TopRightNav";
+import { useCallback, useEffect, useState } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, RotateCcw, Droplet, Flower2, Sprout, House } from "lucide-react";
+import GardenPage from "@/components/GardenPage";
 
 type LevelDefinition = {
   name: string;
@@ -86,302 +85,97 @@ const parseLevel = (level: LevelDefinition): ParsedLevel => {
 
 const LEVEL_DATA = LEVELS.map(parseLevel);
 
+const directions = [
+  { label: "up", key: "w", dx: 0, dy: -1, Icon: ArrowUp },
+  { label: "left", key: "a", dx: -1, dy: 0, Icon: ArrowLeft },
+  { label: "right", key: "d", dx: 1, dy: 0, Icon: ArrowRight },
+  { label: "down", key: "s", dx: 0, dy: 1, Icon: ArrowDown },
+];
+
 export default function PollinatorPath() {
-  const [levelIndex, setLevelIndex] = useState(0);
-  const level = LEVEL_DATA[levelIndex];
-  const [player, setPlayer] = useState<Position>(level.start);
-  const [moves, setMoves] = useState(0);
-  const [collected, setCollected] = useState<Set<string>>(() => new Set());
-  const collectedRef = useRef<Set<string>>(new Set());
-  const [won, setWon] = useState(false);
+  const [index, setIndex] = useState(0);
+  const level = LEVEL_DATA[index];
+  const [{ player, moves, collected }, setFlight] = useState({
+    player: level.start, moves: 0, collected: new Set<string>(),
+  });
+  const open = collected.size === level.nectarTotal;
+  const won = open && player.x === level.exit.x && player.y === level.exit.y;
 
-  const resetLevel = useCallback(() => {
-    setPlayer(level.start);
-    setMoves(0);
-    const empty = new Set<string>();
-    collectedRef.current = empty;
-    setCollected(empty);
-    setWon(false);
-  }, [level]);
+  function start(next: number) {
+    setIndex(next);
+    setFlight({ player: LEVEL_DATA[next].start, moves: 0, collected: new Set() });
+  }
 
-  useEffect(() => {
-    resetLevel();
-  }, [resetLevel]);
-
-  const remainingNectar = level.nectarTotal - collected.size;
-  const flowerOpen = remainingNectar <= 0;
-
-  const movePlayer = useCallback(
-    (dx: number, dy: number) => {
-      if (won) return;
-
-      setPlayer((prev) => {
-        const nextX = prev.x + dx;
-        const nextY = prev.y + dy;
-
-        if (
-          nextX < 0 ||
-          nextX >= level.width ||
-          nextY < 0 ||
-          nextY >= level.height
-        ) {
-          return prev;
-        }
-
-        const cell = level.rows[nextY][nextX];
-        if (cell === "#") {
-          return prev;
-        }
-
-        const nextKey = `${nextX},${nextY}`;
-        let nextCollected = collectedRef.current;
-
-        if (level.nectarPositions.has(nextKey) && !nextCollected.has(nextKey)) {
-          nextCollected = new Set(nextCollected);
-          nextCollected.add(nextKey);
-          collectedRef.current = nextCollected;
-          setCollected(nextCollected);
-        }
-
-        setMoves((current) => current + 1);
-
-        if (
-          nextX === level.exit.x &&
-          nextY === level.exit.y &&
-          nextCollected.size >= level.nectarTotal
-        ) {
-          setWon(true);
-        }
-
-        return { x: nextX, y: nextY };
-      });
-    },
-    [level, won],
-  );
+  const move = useCallback((dx: number, dy: number) => {
+    if (won) return;
+    setFlight(previous => {
+      const x = previous.player.x + dx;
+      const y = previous.player.y + dy;
+      const cell = level.rows[y]?.[x];
+      if (!cell || cell === "#") return previous;
+      const nectar = new Set(previous.collected);
+      if (level.nectarPositions.has(`${x},${y}`)) nectar.add(`${x},${y}`);
+      return { player: { x, y }, moves: previous.moves + 1, collected: nectar };
+    });
+  }, [level, won]);
 
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
+    function onKey(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
       const key = event.key.toLowerCase();
-
-      if (["arrowup", "w"].includes(key)) {
+      const direction = directions.find(d => key === d.key || key === "arrow" + d.label);
+      if (direction) {
         event.preventDefault();
-        movePlayer(0, -1);
+        move(direction.dx, direction.dy);
       }
-      if (["arrowdown", "s"].includes(key)) {
-        event.preventDefault();
-        movePlayer(0, 1);
-      }
-      if (["arrowleft", "a"].includes(key)) {
-        event.preventDefault();
-        movePlayer(-1, 0);
-      }
-      if (["arrowright", "d"].includes(key)) {
-        event.preventDefault();
-        movePlayer(1, 0);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [movePlayer]);
-
-  const cellRows = useMemo(() => level.rows.map((row) => row.split("")), [level]);
-
-  const nextLevel = () => {
-    if (levelIndex === LEVEL_DATA.length - 1) {
-      setLevelIndex(0);
-    } else {
-      setLevelIndex((current) => current + 1);
     }
-  };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [move]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-amber-50 via-green-50 to-emerald-100 text-emerald-900 dark:from-emerald-950 dark:via-emerald-900 dark:to-emerald-800 dark:text-emerald-50">
-      <main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-6 px-6 py-12">
-        <TopRightNav />
-
-        <header className="rounded-3xl bg-white/80 p-8 shadow-xl backdrop-blur dark:bg-emerald-900/70">
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col items-center gap-2 text-center">
-              <p className="text-sm uppercase tracking-[0.3em] text-emerald-600/80 dark:text-emerald-200/70">
-                Pollinator Path
-              </p>
-              <h1 className="text-4xl font-bold text-emerald-800 dark:text-emerald-50">
-                Guide the Bee Through the Maze
-              </h1>
-              <p className="max-w-2xl text-lg text-emerald-700/80 dark:text-emerald-100/80">
-                Collect every drop of nectar to unlock the flower. Use arrow
-                keys or tap the controls to move.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <div className="rounded-full bg-emerald-100 px-4 py-2 text-sm font-semibold text-emerald-700 dark:bg-emerald-800/70 dark:text-emerald-100">
-                Level {levelIndex + 1} / {LEVEL_DATA.length}: {level.name}
+    <GardenPage title="Pollinator Path">
+      <div className="garden-panel maze">
+        <div className="maze-board" style={{ gridTemplateColumns: `repeat(${level.width}, 1fr)` }}
+          role="img" aria-label={`Bee on row ${player.y + 1}, column ${player.x + 1} of the garden maze`}>
+          {level.rows.map((row, y) => row.split("").map((cell, x) => {
+            const key = `${x},${y}`;
+            return (
+              <div key={key} className={cell === "#" ? "hedge" : ""}>
+                {x === player.x && y === player.y ? <span className="maze-bee" />
+                  : cell === "N" && !collected.has(key) ? <Droplet fill="#ffba22" stroke="#ac5d0d" />
+                  : cell === "F" ? (open ? <Flower2 fill="#ff95b7" /> : <Sprout fill="#97ce4e" />)
+                  : cell === "S" ? <House fill="#e59050" /> : null}
               </div>
-              <div className="rounded-full bg-amber-100 px-4 py-2 text-sm font-semibold text-amber-800 dark:bg-amber-900/60 dark:text-amber-100">
-                Nectar: {collected.size} / {level.nectarTotal}
-              </div>
-              <div className="rounded-full bg-emerald-100 px-4 py-2 text-sm font-semibold text-emerald-700 dark:bg-emerald-800/70 dark:text-emerald-100">
-                Moves: {moves}
-              </div>
-            </div>
-
-            {level.tip ? (
-              <p className="text-center text-sm text-emerald-700/80 dark:text-emerald-100/70">
-                Tip: {level.tip}
-              </p>
-            ) : null}
+            );
+          }))}
+        </div>
+        <section>
+          <h2>{level.name}</h2>
+          <div className="game-stats">
+            <span>Level {index + 1}/{LEVEL_DATA.length}</span>
+            <span>Nectar {collected.size}/{level.nectarTotal}</span>
+            <span>Moves {moves}</span>
           </div>
-        </header>
-
-        <section className="grid gap-6 lg:grid-cols-[auto_1fr] lg:items-start">
-          <div className="rounded-3xl bg-white/80 p-6 shadow-xl backdrop-blur dark:bg-emerald-900/70">
-            <div
-              className="grid gap-1 rounded-2xl bg-white/90 p-4 shadow-inner backdrop-blur [--tile-size:2.25rem] sm:[--tile-size:2.75rem] dark:bg-emerald-950/60"
-              style={{
-                gridTemplateColumns: `repeat(${level.width}, var(--tile-size))`,
-              }}
-            >
-              {cellRows.map((row, y) =>
-                row.map((cell, x) => {
-                  const key = `${x},${y}`;
-                  const isPlayer = player.x === x && player.y === y;
-                  const isWall = cell === "#";
-                  const isExit = cell === "F";
-                  const isStart = cell === "S";
-                  const isNectar =
-                    cell === "N" && !collected.has(key);
-
-                  let content = "";
-                  if (isPlayer) {
-                    content = "🐝";
-                  } else if (isExit) {
-                    content = flowerOpen ? "🌸" : "🌱";
-                  } else if (isNectar) {
-                    content = "🍯";
-                  } else if (isStart) {
-                    content = "🏡";
-                  }
-
-                  return (
-                    <div
-                      key={key}
-                      className={`flex h-[var(--tile-size)] w-[var(--tile-size)] items-center justify-center rounded-lg text-lg ${
-                        isWall
-                          ? "bg-emerald-900/70 shadow-inner dark:bg-emerald-950"
-                          : "bg-emerald-50/90 text-emerald-800 dark:bg-emerald-800/60 dark:text-emerald-50"
-                      } ${isPlayer ? "ring-2 ring-amber-300" : ""}`}
-                    >
-                      <span className="select-none">{content}</span>
-                    </div>
-                  );
-                }),
-              )}
+          <p role="status">{won ? "You reached the flower!" : open ? "Fly to the pink flower!" : "Collect both nectar drops to open the flower."}</p>
+          {won ? (
+            <button className="garden-button gold my-5" onClick={() => start((index + 1) % LEVEL_DATA.length)}>
+              {index === LEVEL_DATA.length - 1 ? "Play again" : "Next level"}
+            </button>
+          ) : (
+            <div className="maze-pad">
+              {directions.map(({ label, dx, dy, Icon }) => (
+                <button key={label} className="garden-button" style={{ gridArea: label }}
+                  aria-label={`Move ${label}`} onClick={() => move(dx, dy)}><Icon /></button>
+              ))}
+              <button className="garden-button soft" style={{ gridArea: "reset" }}
+                aria-label="Reset level" title="Reset level" onClick={() => start(index)}><RotateCcw /></button>
             </div>
-          </div>
-
-          <div className="flex flex-col gap-6">
-            <div className="rounded-3xl bg-white/80 p-6 shadow-xl backdrop-blur dark:bg-emerald-900/70">
-              <h2 className="text-xl font-semibold text-emerald-800 dark:text-emerald-50">
-                How to Play
-              </h2>
-              <ul className="mt-3 space-y-2 text-emerald-700/80 dark:text-emerald-100/80">
-                <li>Move the bee with arrow keys or WASD.</li>
-                <li>Collect all nectar drops 🍯.</li>
-                <li>The flower opens when nectar is complete.</li>
-                <li>Reach the flower 🌸 to finish the level.</li>
-              </ul>
-            </div>
-
-            <div className="rounded-3xl bg-white/80 p-6 shadow-xl backdrop-blur dark:bg-emerald-900/70">
-              <div className="grid grid-cols-3 gap-2 justify-items-center">
-                <div />
-                <Button
-                  aria-label="Move up"
-                  className="rounded-full"
-                  size="icon"
-                  type="button"
-                  variant="secondary"
-                  onClick={() => movePlayer(0, -1)}
-                >
-                  <ArrowUp className="h-4 w-4" />
-                </Button>
-                <div />
-                <Button
-                  aria-label="Move left"
-                  className="rounded-full"
-                  size="icon"
-                  type="button"
-                  variant="secondary"
-                  onClick={() => movePlayer(-1, 0)}
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div className="flex items-center justify-center text-xs text-emerald-700/80 dark:text-emerald-100/80">
-                  Tap to move
-                </div>
-                <Button
-                  aria-label="Move right"
-                  className="rounded-full"
-                  size="icon"
-                  type="button"
-                  variant="secondary"
-                  onClick={() => movePlayer(1, 0)}
-                >
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-                <div />
-                <Button
-                  aria-label="Move down"
-                  className="rounded-full"
-                  size="icon"
-                  type="button"
-                  variant="secondary"
-                  onClick={() => movePlayer(0, 1)}
-                >
-                  <ArrowDown className="h-4 w-4" />
-                </Button>
-                <div />
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={resetLevel}
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  Reset level
-                </Button>
-                {won ? (
-                  <Button type="button" onClick={nextLevel}>
-                    {levelIndex === LEVEL_DATA.length - 1
-                      ? "Play again"
-                      : "Next level"}
-                  </Button>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="rounded-3xl bg-white/80 p-6 shadow-xl backdrop-blur dark:bg-emerald-900/70">
-              {won ? (
-                <p className="text-center text-lg font-semibold text-emerald-800 dark:text-emerald-50">
-                  Great flight! You delivered all the nectar. 🌼
-                </p>
-              ) : (
-                <p className="text-center text-sm text-emerald-700/80 dark:text-emerald-100/80">
-                  {flowerOpen
-                    ? "The flower is open. Head to the petals!"
-                    : `Collect ${remainingNectar} more nectar drop${
-                        remainingNectar === 1 ? "" : "s"
-                      } to open the flower.`}
-                </p>
-              )}
-            </div>
-          </div>
+          )}
+          <p className="text-sm">Tap the arrows or use the arrow keys or WASD.</p>
+          <details><summary>Hint</summary>{level.tip}</details>
         </section>
-      </main>
-    </div>
+      </div>
+    </GardenPage>
   );
 }

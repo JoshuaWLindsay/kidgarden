@@ -32,7 +32,7 @@ All pages live under `app/` using Next.js App Router conventions. Each subdirect
 
 ### Explore Garden (`/explore`)
 
-The exception to the conventions below. `app/explore/page.tsx` is a full-screen iframe around a self-contained static page in `public/garden-discoveries/` (plain HTML, CSS and JS — deliberately not React or Tailwind). The `pages` array in `garden.js` holds the discoveries' text, hotspot positions and image tiles. The "More to explore" links in `index.html` are the only links to `/guinea-pig-garden`, `/garden-guardians`, `/garden-habitats` and `/coloring-pages`; links inside the iframe need `target="_top"`.
+The exception to the conventions below. `app/explore/page.tsx` is a full-screen iframe around a self-contained static page in `public/garden-discoveries/` (plain HTML, CSS and JS — deliberately not React or Tailwind). The `pages` array in `garden.js` holds the discoveries' text, hotspot positions and image tiles. The "More to explore" links in `index.html` link to `/guinea-pig-garden`, `/garden-guardians`, `/garden-habitats` and `/coloring-pages`; links inside the iframe need `target="_top"`.
 
 ### Falcon Racing (`/falcon-racing`)
 
@@ -42,25 +42,11 @@ Same pattern as Explore Garden: `app/falcon-racing/page.tsx` is a full-screen if
 
 Same pattern again: each of the three pages is a full-screen iframe around one static page, `public/garden-play/index.html`, and the part of the address after `#` (`#memory-match`, `#tic-tac-toe`, `#coloring-game`) picks the game. `games.js` holds all three games and the shared sticker book (local storage key `kidgarden-play-v1`); `art.js` draws the eight animal friends as SVG, used for cards, pieces, stickers and coloring pictures. `games.css` uses `public/garden-hub/map.webp` as its background, so keep that image. The tabs inside the page link to the three routes with `target="_top"`.
 
-### Components
+### React activities
 
-- `components/TopRightNav.tsx` — navigation bar included on game pages for returning home
-- `components/Carousel.tsx` — reusable carousel
-- `components/ui/button.tsx` — Shadcn/ui button (style: "new-york", base color: neutral)
-
-### Styling conventions
-
-- Tailwind CSS utility classes throughout; no CSS modules
-- Green/emerald color scheme (`from-green-50 to-emerald-100` gradients) for garden aesthetic
-- Dark mode via `dark:` Tailwind prefix (class strategy)
-- CSS custom properties (HSL format) for theme colors defined in `globals.css`
-- `@/*` path alias maps to the repo root
-
-### Game pattern
-
-The React games (the ones not described above as static pages) follow a consistent pattern:
-1. `"use client"` directive at top
-2. TypeScript interfaces for game state (e.g., `Card`, `GameState`)
-3. State managed entirely with React hooks
-4. `useRef` for timeout cleanup on unmount
-5. `TopRightNav` included for navigation
+- `components/GardenPage.tsx` provides the map backdrop, title and navigation. Shared styles live in `app/garden.css`.
+- `app/games/page.tsx` is the illustrated directory of eight games. Keep its paths and labels aligned with the home map.
+- Frog Invaders, Hawk Garden and Shark Frenzy use `components/GameIntro.tsx` for start and result screens and `lib/game-art.ts` for canvas sprites. Keep React state for the displayed scores and refs for frame updates. Clean up keyboard and animation handlers on unmount.
+- Pollinator Path uses a responsive CSS grid with a keyboard and touch direction pad.
+- `components/FieldGuide.tsx` renders the three nature guides from each route's entry data. Coloring Pages keeps printable downloads separate from the online coloring game.
+- Optimized art lives in `public/game-art/`. The project's `@/*` path alias maps to its root.

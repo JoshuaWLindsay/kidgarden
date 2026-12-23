@@ -1,6 +1,7 @@
 import Image from 'next/image';
-import TopRightNav from '@/components/TopRightNav';
-import { Button } from '@/components/ui/button';
+import Link from "next/link";
+import { Download, Palette } from "lucide-react";
+import GardenPage from "@/components/GardenPage";
 
 const coloringPages = [
   {
@@ -50,57 +51,31 @@ const coloringPages = [
   },
 ];
 
+export const metadata = { title: 'Coloring Pages | Kid Garden' };
+
 export default function ColoringPages() {
   return (
-    <div className="relative grid min-h-screen grid-rows-[20px_1fr_20px] items-center justify-items-center gap-16 bg-gradient-to-b from-orange-50 via-amber-50 to-amber-100 p-8 pb-20 sm:p-20 dark:from-amber-900 dark:via-amber-900/60 dark:to-amber-800">
-      <TopRightNav buttonClassName="dark:bg-amber-800/80 dark:hover:bg-amber-700" />
-
-      <main className="row-start-2 flex w-full max-w-6xl flex-col gap-12">
-        <section className="mx-auto max-w-3xl text-center">
-          <h1 className="flex items-center justify-center gap-3 text-3xl font-bold text-amber-900 md:text-4xl dark:text-amber-100">
-            <span>🎨</span>
-            Garden Friends Coloring Pages
-            <span>🖍️</span>
-          </h1>
-          <p className="mt-4 text-lg text-amber-700 dark:text-amber-200">
-            Print or download any of the pages below and start coloring! Each
-            page is a high-resolution PNG ready for home printers or digital
-            coloring apps.
-          </p>
-        </section>
-
-        <section className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {coloringPages.map((page) => (
-            <article
-              key={page.imageSrc}
-              className="flex h-full flex-col overflow-hidden rounded-2xl border border-amber-200/70 bg-white/90 shadow-lg backdrop-blur-sm transition hover:-translate-y-1 hover:shadow-xl dark:border-amber-700/40 dark:bg-amber-900/60"
-            >
-              <div className="relative bg-amber-50/60 dark:bg-amber-950/40">
-                <div className="relative aspect-[8.5/11] w-full">
-                  <Image
-                    src={page.imageSrc}
-                    alt={page.imageAlt}
-                    fill
-                    className="object-contain p-6"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-1 flex-col gap-4 p-6">
-                <h2 className="text-xl font-semibold text-amber-900 dark:text-amber-100">
-                  {page.title}
-                </h2>
-                <Button asChild className="mt-auto w-full">
-                  <a href={page.imageSrc} download>
-                    Download PNG
-                  </a>
-                </Button>
-              </div>
+    <GardenPage title="Coloring Pages">
+      <section className="garden-panel print-gallery">
+        <header>
+          <p>Open a picture to print it or save a copy.</p>
+          <Link className="garden-button gold" href="/coloring-game"><Palette /> Color online</Link>
+        </header>
+        <div>
+          {coloringPages.map(page => (
+            <article key={page.imageSrc}>
+              <a href={page.imageSrc} target="_blank" rel="noopener" aria-label={`Open ${page.title} for printing`}>
+                <Image src={page.imageSrc} alt={page.imageAlt} width={384} height={480}
+                  sizes="(max-width: 640px) 84vw, 320px" />
+              </a>
+              <h2>{page.title}</h2>
+              <a className="garden-button" href={page.imageSrc} download>
+                <Download size={20} aria-hidden="true" /> Download PNG
+              </a>
             </article>
           ))}
-        </section>
-      </main>
-    </div>
+        </div>
+      </section>
+    </GardenPage>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import GameIntro from "@/components/GameIntro";
+import { drawSprite, loadSprite } from "@/lib/game-art";
 import { useRef, useEffect, useCallback, useState } from "react";
 
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
@@ -304,7 +306,7 @@ function drawCarrot(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
   for (const angle of [-0.4, 0, 0.4]) {
     ctx.save();
     ctx.translate(cx, cy - 2);
-    ctx.rotate(angle - Math.PI / 2);
+    ctx.rotate(angle);
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(0, -9);
@@ -313,128 +315,14 @@ function drawCarrot(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
   }
 }
 
-function drawRabbit(ctx: CanvasRenderingContext2D, r: Rabbit) {
-  ctx.save();
-
-  const bodyColor =
-    r.state === "fleeing" ? "#AAAAAA" :
-    r.state === "eating"  ? "#C8A870" :
-    "#EEE8CC";
-  const earColor = r.state === "fleeing" ? "#888" : "#D4C89C";
-  const eyeColor = r.state === "fleeing" ? "#CC0000" : "#222222";
-
-  // Body
-  ctx.fillStyle = bodyColor;
-  ctx.beginPath();
-  ctx.arc(r.x, r.y, C.RABBIT_RADIUS, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Ears
-  ctx.fillStyle = earColor;
-  ctx.beginPath();
-  ctx.ellipse(r.x - 3, r.y - C.RABBIT_RADIUS - 4, 2.5, 5, -0.3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.ellipse(r.x + 3, r.y - C.RABBIT_RADIUS - 4, 2.5, 5, 0.3, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Eye
-  ctx.fillStyle = eyeColor;
-  ctx.beginPath();
-  ctx.arc(r.x + 4, r.y - 2, 2, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Nose
-  ctx.fillStyle = "#FFB0B0";
-  ctx.beginPath();
-  ctx.arc(r.x + C.RABBIT_RADIUS, r.y + 1, 1.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.restore();
-}
-
-function drawHawk(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  ctx.save();
-
-  // Wings (behind body)
-  ctx.fillStyle = "#5C2A08";
-  ctx.beginPath();
-  ctx.ellipse(x - C.HAWK_RADIUS + 1, y + 3, 10, 5, -0.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.ellipse(x + C.HAWK_RADIUS - 1, y + 3, 10, 5, 0.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Body
-  ctx.fillStyle = "#7B3A10";
-  ctx.beginPath();
-  ctx.arc(x, y, C.HAWK_RADIUS, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Chest
-  ctx.fillStyle = "#C8906A";
-  ctx.beginPath();
-  ctx.ellipse(x, y + 5, 7, 9, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Eye ring
-  ctx.fillStyle = "#FFD700";
-  ctx.beginPath();
-  ctx.arc(x + 6, y - 5, 4.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Pupil
-  ctx.fillStyle = "#111";
-  ctx.beginPath();
-  ctx.arc(x + 7, y - 5, 2.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Beak
-  ctx.fillStyle = "#D49000";
-  ctx.beginPath();
-  ctx.moveTo(x + C.HAWK_RADIUS - 2, y - 3);
-  ctx.lineTo(x + C.HAWK_RADIUS + 8, y + 1);
-  ctx.lineTo(x + C.HAWK_RADIUS - 2, y + 5);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.restore();
-}
-
-function render(ctx: CanvasRenderingContext2D, gs: GS) {
-  // Garden background
-  ctx.fillStyle = "#5a8a4a";
-  ctx.fillRect(0, 0, C.SIZE, C.SIZE);
-
-  // Subtle row lines
-  ctx.strokeStyle = "rgba(0,0,0,0.07)";
-  ctx.lineWidth = 1;
-  for (let ry = 0; ry < C.SIZE - C.CARROT_ZONE_H; ry += 24) {
-    ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(C.SIZE, ry); ctx.stroke();
-  }
-
-  // Spawn edge hint (top)
-  ctx.fillStyle = "rgba(120,180,255,0.12)";
-  ctx.fillRect(0, 0, C.SIZE, 6);
-
-  // Carrot zone (soil)
+function render(ctx: CanvasRenderingContext2D, gs: GS, hawk: HTMLImageElement, rabbit: HTMLImageElement) {
+  ctx.clearRect(0, 0, C.SIZE, C.SIZE);
   const czY = C.SIZE - C.CARROT_ZONE_H;
-  ctx.fillStyle = "#7A4010";
-  ctx.fillRect(0, czY, C.SIZE, C.CARROT_ZONE_H);
-  // Darker soil edge
-  ctx.fillStyle = "#5A2E08";
-  ctx.fillRect(0, czY, C.SIZE, 5);
-
   // Carrots
   const carrotCount = 28;
   for (let i = 0; i < carrotCount; i++) {
     drawCarrot(ctx, (C.SIZE / (carrotCount + 1)) * (i + 1), czY + C.CARROT_ZONE_H * 0.55);
   }
-
-  // Garden border
-  ctx.strokeStyle = "#3a6030";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(2, 2, C.SIZE - 4, C.SIZE - 4);
 
   // Scare wave animation
   if (gs.scareTimer > 0) {
@@ -453,13 +341,20 @@ function render(ctx: CanvasRenderingContext2D, gs: GS) {
   }
 
   // Rabbits
-  for (const r of gs.rabbits) drawRabbit(ctx, r);
+  for (const r of gs.rabbits) {
+    ctx.save();
+    ctx.translate(r.x, r.y);
+    if (r.state === "fleeing") ctx.rotate(Math.sign(r.vx) * .4);
+    if (r.state === "eating") ctx.rotate(0.25);
+    drawSprite(ctx, rabbit, 0, 0, 40, "#fff4dc");
+    ctx.restore();
+  }
 
   // Attack range ring (shown when ready)
   if (gs.attackCooldown === 0 && gs.phase === "playing") {
     ctx.save();
-    ctx.globalAlpha = 0.18;
-    ctx.strokeStyle = "#FF4444";
+    ctx.globalAlpha = 0.7;
+    ctx.strokeStyle = "#fffbee";
     ctx.lineWidth = 1;
     ctx.setLineDash([3, 4]);
     ctx.beginPath();
@@ -469,7 +364,7 @@ function render(ctx: CanvasRenderingContext2D, gs: GS) {
   }
 
   // Hawk (drawn last so it's on top)
-  drawHawk(ctx, gs.hawkX, gs.hawkY);
+  drawSprite(ctx, hawk, gs.hawkX, gs.hawkY, 68, "#653019");
 }
 
 // ─── COMPONENT ────────────────────────────────────────────────────────────────
@@ -490,6 +385,9 @@ export default function HawkGardenGame() {
 
   // ── Game loop ──
   useEffect(() => {
+    if (ui.phase !== "playing") return;
+    const player = loadSprite("hawk");
+    const target = loadSprite("rabbit");
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -503,7 +401,7 @@ export default function HawkGardenGame() {
       lastTime = now;
 
       gsRef.current = update(gsRef.current, dt, keysRef.current);
-      render(ctx!, gsRef.current);
+      render(ctx!, gsRef.current, player, target);
 
       const gs = gsRef.current;
       setUi({
@@ -515,19 +413,20 @@ export default function HawkGardenGame() {
         attackCooldown: gs.attackCooldown,
       });
 
-      animId = requestAnimationFrame(loop);
+      if (gs.phase === "playing") animId = requestAnimationFrame(loop);
     }
 
-    render(ctx, gsRef.current);
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, []);
+  }, [ui.phase]);
 
   // ── Keyboard input ──
   useEffect(() => {
     const PREVENT = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "]);
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (gsRef.current.phase !== "playing" || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === " " && e.target instanceof HTMLButtonElement) return;
       if (PREVENT.has(e.key)) e.preventDefault();
       keysRef.current.add(e.key);
       if (e.key === " ") gsRef.current = doScare(gsRef.current);
@@ -535,9 +434,12 @@ export default function HawkGardenGame() {
     };
     const onKeyUp = (e: KeyboardEvent) => keysRef.current.delete(e.key);
 
+    const clearKeys = () => keysRef.current.clear();
+    window.addEventListener("blur", clearKeys);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     return () => {
+      window.removeEventListener("blur", clearKeys);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
     };
@@ -547,6 +449,7 @@ export default function HawkGardenGame() {
   const startGame = useCallback(() => {
     gsRef.current = { ...makeInitialState(), phase: "playing" };
     keysRef.current.clear();
+    setUi(current => ({ ...current, phase: "playing" }));
   }, []);
 
   // ── Canvas click: attack or click-to-move ──
@@ -566,129 +469,44 @@ export default function HawkGardenGame() {
     }
   }, []);
 
-  // ── Derived UI values ──
-  const hpPct = Math.max(0, (ui.carrotHealth / C.CARROT_HEALTH_MAX) * 100);
-  const hpColor = hpPct > 50 ? "#22c55e" : hpPct > 25 ? "#eab308" : "#ef4444";
-  const scareReady = ui.scareCooldown === 0;
-  const attackReady = ui.attackCooldown === 0;
+  if (ui.phase === "idle") {
+    return (
+      <GameIntro game="hawk-garden" title="Guard the carrots!"
+        instructions="Keep the rabbits away for one minute. Tap to fly, then scare or catch nearby rabbits. On a keyboard, fly with the arrows or WASD.">
+        <button className="garden-button gold" onClick={startGame}>Start game</button>
+      </GameIntro>
+    );
+  }
+
+  if (ui.phase !== "playing") {
+    return (
+      <GameIntro game="hawk-garden" title={ui.phase === "won" ? "The garden is safe!" : "The rabbits got the carrots!"}
+        instructions={`You scored ${ui.score} points.`}>
+        <button className="garden-button gold" onClick={startGame}>Play again</button>
+      </GameIntro>
+    );
+  }
 
   return (
-    <div className="flex flex-col items-center gap-4 select-none font-sans">
-
-      {/* HUD */}
-      <div className="flex items-center gap-5 w-full max-w-[600px] px-3 py-2 bg-green-900/80 rounded-xl text-white text-sm font-medium">
-        {/* Carrot health */}
-        <div className="flex flex-col gap-1 flex-1 min-w-0">
-          <div className="flex justify-between text-xs text-green-300">
-            <span>🥕 Carrots</span>
-            <span>{Math.ceil(ui.carrotHealth)}%</span>
-          </div>
-          <div className="h-3 bg-green-950 rounded-full overflow-hidden">
-            <div
-              className="h-full rounded-full transition-all duration-75"
-              style={{ width: `${hpPct}%`, backgroundColor: hpColor }}
-            />
-          </div>
-        </div>
-        {/* Timer */}
-        <div className="text-center shrink-0">
-          <div className="text-xs text-green-300">Time</div>
-          <div className="text-lg font-bold tabular-nums">{ui.timeLeft}s</div>
-        </div>
-        {/* Score */}
-        <div className="text-center shrink-0">
-          <div className="text-xs text-green-300">Score</div>
-          <div className="text-lg font-bold tabular-nums">{ui.score}</div>
-        </div>
+    <section className="garden-panel arcade hawk">
+      <div className="game-stats">
+        <span>Carrots {Math.max(0, Math.ceil(ui.carrotHealth))}%</span>
+        <span>{ui.timeLeft}s left</span>
+        <span>Score {ui.score}</span>
       </div>
-
-      {/* Canvas + overlays */}
-      <div className="relative w-full max-w-[600px]">
-        <canvas
-          ref={canvasRef}
-          width={C.SIZE}
-          height={C.SIZE}
-          onClick={handleClick}
-          className="w-full aspect-square rounded-lg shadow-2xl cursor-crosshair block"
-          style={{ touchAction: "none" }}
-        />
-
-        {/* Idle overlay */}
-        {ui.phase === "idle" && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/65 rounded-lg gap-3">
-            <div className="text-white text-4xl font-bold drop-shadow">🦅 Hawk Garden</div>
-            <div className="text-green-200 text-center text-sm max-w-[280px] leading-relaxed">
-              Protect the carrot patch from hungry rabbits!
-              Scare them away or catch them before they eat your carrots.
-            </div>
-            <div className="text-green-300 text-xs text-center max-w-[280px] bg-black/30 rounded-lg px-3 py-2">
-              <span className="font-bold">Move:</span> WASD / Arrow keys or click<br />
-              <span className="font-bold">Scare:</span> Space &nbsp;·&nbsp;
-              <span className="font-bold">Attack:</span> Click rabbit or E key
-            </div>
-            <button
-              onClick={startGame}
-              className="mt-1 px-8 py-3 bg-green-500 hover:bg-green-400 active:bg-green-600 text-white font-bold rounded-xl text-lg transition-colors shadow-lg"
-            >
-              Start Game
-            </button>
-          </div>
-        )}
-
-        {/* Win overlay */}
-        {ui.phase === "won" && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/65 rounded-lg gap-3">
-            <div className="text-yellow-300 text-4xl font-bold drop-shadow">You Win! 🎉</div>
-            <div className="text-white text-2xl">Score: {ui.score}</div>
-            <div className="text-green-200">The garden is safe!</div>
-            <button
-              onClick={startGame}
-              className="mt-2 px-8 py-3 bg-green-500 hover:bg-green-400 active:bg-green-600 text-white font-bold rounded-xl text-lg transition-colors shadow-lg"
-            >
-              Play Again
-            </button>
-          </div>
-        )}
-
-        {/* Lose overlay */}
-        {ui.phase === "lost" && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/65 rounded-lg gap-3">
-            <div className="text-red-400 text-4xl font-bold drop-shadow">Oh no! 🥕</div>
-            <div className="text-white text-xl text-center">The rabbits ate all the carrots!</div>
-            <div className="text-green-200 text-xl">Score: {ui.score}</div>
-            <button
-              onClick={startGame}
-              className="mt-2 px-8 py-3 bg-red-500 hover:bg-red-400 active:bg-red-600 text-white font-bold rounded-xl text-lg transition-colors shadow-lg"
-            >
-              Try Again
-            </button>
-          </div>
-        )}
+      <canvas ref={canvasRef} width={C.SIZE} height={C.SIZE} onClick={handleClick}
+        aria-label="Tap to fly or tap a nearby rabbit to catch it" />
+      {/* Keep focus off clicked buttons so Space still works as a game key. */}
+      <div className="game-controls" onMouseDown={event => event.preventDefault()}>
+        <button className="garden-button gold" disabled={ui.scareCooldown > 0}
+          onClick={() => { gsRef.current = doScare(gsRef.current); }}>
+          Scare {ui.scareCooldown > 0 ? Math.ceil(ui.scareCooldown / 1000) + "s" : "(Space)"}
+        </button>
+        <button className="garden-button" disabled={ui.attackCooldown > 0}
+          onClick={() => { gsRef.current = doAttack(gsRef.current); }}>
+          Catch {ui.attackCooldown > 0 ? "…" : "(E)"}
+        </button>
       </div>
-
-      {/* Ability cooldown legend (only while playing) */}
-      {ui.phase === "playing" && (
-        <div className="flex gap-3 text-xs">
-          <span
-            className={`px-3 py-1 rounded-lg font-medium transition-colors ${
-              scareReady
-                ? "bg-yellow-100 dark:bg-yellow-900/60 text-yellow-800 dark:text-yellow-200"
-                : "bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500"
-            }`}
-          >
-            Space: Scare {scareReady ? "✓" : `(${(ui.scareCooldown / 1000).toFixed(1)}s)`}
-          </span>
-          <span
-            className={`px-3 py-1 rounded-lg font-medium transition-colors ${
-              attackReady
-                ? "bg-red-100 dark:bg-red-900/60 text-red-800 dark:text-red-200"
-                : "bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500"
-            }`}
-          >
-            Click/E: Attack {attackReady ? "✓" : `(${(ui.attackCooldown / 1000).toFixed(1)}s)`}
-          </span>
-        </div>
-      )}
-    </div>
+    </section>
   );
 }

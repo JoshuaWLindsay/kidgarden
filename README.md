@@ -37,7 +37,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ### Falcon Racing
 
-Open `/falcon-racing` or choose **Falcon Racing (3D)** on `/games`.
+Open `/falcon-racing` or choose **Falcon Racing** on `/games`.
 
 The route shows the Alpine Lake race: Pip the peregrine against Ember the golden eagle
 and Jet the common swift, through twelve gold rings. It is a static page in
@@ -83,3 +83,23 @@ Open `/explore` to tap through the garden panorama. It is a static page in `publ
 ### Memory Match, Tic-Tac-Toe and Coloring
 
 `/memory-match`, `/tic-tac-toe` and `/coloring-game` share one static page in `public/garden-play/`, shown through an iframe by each route; open `/garden-play/index.html#memory-match` (or `#tic-tac-toe`, `#coloring-game`) to view a game on its own. `games.js` holds the three games and the sticker book, and `art.js` draws the eight animal friends. Stickers are kept in browser local storage under `kidgarden-play-v1`; coloring pictures last only while the page is open, so **Save picture** downloads one as an SVG. The page background is the home map image, `public/garden-hub/map.webp`.
+
+### Games and field guides
+
+The React activities share the map background, heading and navigation in
+`components/GardenPage.tsx` and `app/garden.css`. The eight game choices are in
+`app/games/page.tsx`. Each cover in `public/game-art/` uses its route name.
+The directory also contains the playfield backgrounds and transparent animal sprites.
+
+- **Frog Invaders** supports tapping the pond to aim and catch, on-screen controls,
+  or the left/right arrows and Space.
+- **Hawk Garden** supports tapping to fly and the Scare and Catch buttons, or
+  WASD/arrows, Space and E.
+- **Shark Frenzy** supports tapping to swim or WASD/arrows.
+- **Pollinator Path** supports on-screen arrows, WASD or arrow keys.
+  Collect both nectar drops and fly to the flower.
+
+`components/FieldGuide.tsx` shows the entries defined on the Garden Guardians,
+Garden Habitats and Guinea Pig Garden pages. Each entry has a picture, a short
+description and a question with a revealable answer. Coloring Pages links to
+the original PNGs for printing or downloading and to the online coloring game.
