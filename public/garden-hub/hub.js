@@ -4,6 +4,7 @@ const viewport=$('viewport'), scene=$('scene'), panel=$('panel'), content=$('con
 const destinations=[
  ['games','Games','games','#735bb7'],
  ['explore','Explore Garden','search','#237549'],
+ ['wilfreds-garden','Wilfred’s Garden','sprout','#247456'],
  ['carrot-quest','Carrot Quest','carrot','#bd5b14'],
  ['falcon-racing','Falcon Racing','wing','#286caa'],
  ['garden-game','Frog Invaders','frog','#087d81'],
@@ -18,20 +19,35 @@ const destinations=[
  ['garden-guardians','Garden Guardians','search','#237549'],
  ['garden-habitats','Garden Habitats','search','#267875']
 ];
-const bugs=[
- ['bee','Bee',34,47,'Look in the yellow flowers near the greenhouse.'],
- ['butterfly','Butterfly',70,28,'Look by the apple tree near the lake.'],
- ['lady','Ladybug',56,84,'Look for little spots by the orange flowers.']
+// Three friends come out by day and three at night. Positions are percentages of the map.
+const friends=[
+ {id:'bee',name:'Bumblebee',x:36,y:46,hint:'Look in the yellow flowers near the greenhouse.',
+  hello:'Buzz, buzz!',fact:'Fuzzy hairs on a bumblebee carry pollen from flower to flower.'},
+ {id:'butterfly',name:'Butterfly',x:71,y:31,hint:'Look by the apple tree near the lake.',
+  hello:'Flutter, flutter!',fact:'A butterfly can taste with its feet.'},
+ {id:'lady',name:'Ladybug',x:57,y:84,hint:'Look for little spots by the orange flowers.',
+  hello:'Tickle, tickle!',fact:'Ladybugs eat tiny insects called aphids.'},
+ {id:'firefly',name:'Firefly',night:true,x:50,y:68,hint:'Look for a little light on the garden path.',
+  hello:'Blink, blink!',fact:'A firefly is a beetle that makes its own light.'},
+ {id:'moth',name:'Luna moth',night:true,x:66,y:44,hint:'Look by the purple flowers beside the greenhouse.',
+  hello:'Shh, hello!',fact:'The long tails on a luna moth help it get away from bats.'},
+ {id:'owl',name:'Owl',night:true,x:22.7,y:26.5,hint:'Who is sitting on the treehouse railing?',
+  hello:'Hoo, hoo!',fact:'An owl turns its whole head to look around, because its eyes stay still.'}
 ];
 const base=location.protocol==='file:'?'https://www.kid.garden':'';
 const storageKey='kidgarden-hub-v1';
 let saved={};
 try { saved=JSON.parse(localStorage.getItem(storageKey))||{} } catch {}
-const found=new Set(bugs.filter(([key])=>Array.isArray(saved.found)&&saved.found.includes(key)).map(b=>b[0]));
+const found=new Set(friends.map(f=>f.id).filter(id=>Array.isArray(saved.found)&&saved.found.includes(id)));
 const visits=new Set(destinations.filter(([key])=>Array.isArray(saved.visits)&&saved.visits.includes(key)).map(d=>d[0]));
 let paused=typeof saved.paused==='boolean'?saved.paused:matchMedia('(prefers-reduced-motion:reduce)').matches;
+let tuneful=saved.music!==false;
+// Follow the clock on each visit. A child's own choice lasts until the tab closes.
+const hour=new Date().getHours();
+let night=hour<6||hour>=19;
+try { night=(sessionStorage.getItem('kidgarden-hub-time')??(night?'night':'day'))==='night' } catch {}
 function save(){
- try { localStorage.setItem(storageKey,JSON.stringify({found:[...found],visits:[...visits],paused})) } catch {}
+ try { localStorage.setItem(storageKey,JSON.stringify({found:[...found],visits:[...visits],paused,music:tuneful})) } catch {}
 }
 function node(tag,parent,cls='',text=''){
  const el=document.createElement(tag);
@@ -55,17 +71,92 @@ function route(a,id){
  });
 }
 const places=[...document.querySelectorAll('.place')];
-places.forEach(a=>route(a,a.getAttribute('href').slice(1)));
+[...places,$('all')].forEach(a=>route(a,a.getAttribute('href').slice(1)));
 function refresh(){
- $('count').textContent=found.size+'/3';
- $('journal').setAttribute('aria-label','My finds, '+found.size+' of 3 tiny friends found');
+ $('count').textContent=found.size+'/'+friends.length;
+ $('journal').setAttribute('aria-label','Journal, '+found.size+' of '+friends.length+' animal friends found');
  places.forEach(a=>a.classList.toggle('been',visits.has(a.dataset.path)));
- for(const [id,name] of bugs){
+ for(const {id,name,night:late} of friends){
   const b=$('find-'+id);
+  b.hidden=!!late!==night;
   b.classList.toggle('found',found.has(id));
   b.setAttribute('aria-label',name+(found.has(id)?', found':''));
  }
+ suggest();
 }
+// What Wilfred's vegetable garden needs, read from that game's own save.
+// The growth needed to pick each crop matches lib/vegetable-garden.ts.
+function gardenNeeds(){
+ let garden;
+ try { garden=JSON.parse(localStorage.getItem('kidgarden-wilfred-v1')) } catch {}
+ if(!garden||!Array.isArray(garden.plots))return null;
+ if(garden.basket)return ['Wilfred is hungry!','../carrot-quest/front.webp'];
+ const plants=garden.plots.filter(p=>p&&p.kind);
+ const ripe=plants.find(p=>p.growth>=(p.kind==='carrot'?20:12));
+ if(ripe)return [ripe.kind==='carrot'?'Your carrot is ready!':'Your lettuce is ready!','../carrot-quest/'+(ripe.kind==='carrot'?'carrot':'lettuce')+'.webp'];
+ if(plants.some(p=>!p.water))return ['Your plants are thirsty!','../wilfreds-garden/can.webp'];
+ return null;
+}
+function enter(id){
+ visits.add(id);save();
+ window.open(base+'/'+id,base?'_blank':'_top');
+}
+// One gentle idea at a time: help Wilfred, then look for a friend.
+function suggest(){
+ const needs=gardenNeeds();
+ const missing=friends.filter(f=>!found.has(f.id));
+ const here=missing.find(f=>!!f.night===night);
+ let idea;
+ if(needs)idea=[...needs,()=>enter('wilfreds-garden')];
+ else if(here)idea=['Find the '+here.name.toLowerCase(),here.id+'.webp',()=>clue(here)];
+ else if(missing.length)idea=[night?'Who comes out by day?':'Who comes out at night?',missing[0].id+'.webp',()=>setTime(!night)];
+ else idea=['Grow a snack for Wilfred','../carrot-quest/front.webp',()=>enter('wilfreds-garden')];
+ $('quest').hidden=false;
+ $('quest').querySelector('span').textContent=idea[0];
+ $('quest').querySelector('img').src=idea[1];
+ $('quest').onclick=idea[2];
+}
+function clue(friend){
+ if(!!friend.night!==night)setTime(!night,true);
+ centerAt(friend.x/100);say(friend.hint);
+}
+function showTime(){
+ const evening=$('evening');
+ // Load the night picture the first time it is needed, then fade to it.
+ if(night&&!evening.getAttribute('src')){
+  evening.onload=()=>document.documentElement.classList.toggle('night',night);
+  evening.onerror=()=>evening.removeAttribute('src'); // Try again on the next switch.
+  evening.src='night.webp';
+ }
+ document.documentElement.classList.toggle('night',night&&evening.complete&&evening.naturalWidth>0);
+ const label=night?'Switch to day':'Switch to night';
+ $('time').title=label;$('time').setAttribute('aria-label',label);
+ $('time').querySelector('use').setAttribute('href',night?'#sun':'#moon');
+ music.time(night);
+}
+function setTime(value,quiet=false){
+ night=value;
+ try { sessionStorage.setItem('kidgarden-hub-time',night?'night':'day') } catch {}
+ showTime();refresh();
+ if(!quiet)say(night?'Good night, garden!':'Good morning, garden!');
+}
+$('time').onclick=()=>setTime(!night);
+const music=createMusic(playing=>{
+ $('music').classList.toggle('off',!playing);
+ const label=playing?'Turn off music':'Play music';
+ $('music').title=label;$('music').setAttribute('aria-label',label);
+});
+$('music').onclick=()=>{
+ tuneful=!music.playing;save();
+ if(tuneful)music.play();else music.stop();
+};
+// Browsers allow sound only after a tap or key press, so the first one anywhere starts the tune.
+for(const name of ['pointerup','click','keydown'])window.addEventListener(name,e=>{
+ if(tuneful&&!music.playing&&!(e.target instanceof Element&&e.target.closest('#music')))music.play();
+},true);
+document.addEventListener('visibilitychange',()=>music.hide(document.hidden));
+window.addEventListener('pagehide',()=>music.hide(true));
+window.addEventListener('pageshow',()=>music.hide(document.hidden));
 function motion(){
  document.documentElement.classList.toggle('still',paused);
  const label=paused?'Play motion':'Pause motion';
@@ -83,16 +174,19 @@ function bloom(x,y){
  const flower=icon('daisy',scene);flower.classList.add('bloom');
  flower.style.left=x+'px';flower.style.top=y+'px';setTimeout(()=>flower.remove(),1600);
 }
-for(const [id,name,x,y] of bugs){
+function picture(id,parent){
+ const img=node('img',parent);img.src=id+'.webp';img.alt='';img.draggable=false;
+}
+for(const friend of friends){
+ const {id,name,x,y,hello,fact}=friend;
  const b=node('button',$('friends'),'bug');b.id='find-'+id;b.dataset.bug=id;
- b.style.setProperty('--x',x+'%');b.style.setProperty('--y',y+'%');icon(id,b);
+ b.style.setProperty('--x',x+'%');b.style.setProperty('--y',y+'%');picture(id,b);
  b.onclick=()=>{
   const first=!found.has(id);
-  found.add(id);save();refresh();
+  found.add(id);save();refresh();music.chime();
   const cx=b.offsetLeft,cy=b.offsetTop;
   if(!paused)for(let i=0;i<5;i++)bloom(cx+54*Math.cos(i*1.257),cy+54*Math.sin(i*1.257));
-  say(first?(found.size===3?'You found all three friends!':name+' found!  ·  '+found.size+' of 3'):
-   {bee:'Buzz, buzz! The bee is visiting the flowers.',lady:'Can you count the spots on my back?',butterfly:'Follow my wings to the apple tree!'}[id]);
+  say(!first?hello+' '+fact:found.size===friends.length?'You found all six friends!':name+' found!  ·  '+found.size+' of '+friends.length);
  };
 }
 for(let i=0;i<19;i++){
@@ -114,22 +208,20 @@ function links(items){
   node('span',a,'',label);icon(visits.has(id)?'tick':'arrow',a);
  }
 }
-$('all').onclick=()=>{
- startPanel('All activities');
- for(const [title,items] of [['Play',destinations.slice(2,10)],['Create',destinations.slice(10,12)],['Explore',[destinations[1],...destinations.slice(12)]]]){
-  node('h3',content,'',title);links(items);
- }
- openPanel();
-};
 $('journal').onclick=()=>{
- startPanel('My finds');
- node('p',content,'',found.size===3?'You found all three tiny friends!':'Find three tiny friends in the garden. Tap a picture for a clue.');
+ startPanel('Journal');
+ node('p',content,'',found.size===friends.length?'You found all six animal friends!':'Six animal friends live in the garden. Three come out by day and three at night.');
  const shelf=node('div',content,'finds');
- for(const [id,name,x,,hint] of bugs){
-  const done=found.has(id);
+ for(const friend of friends){
+  const done=found.has(friend.id);
   const button=node('button',shelf,'find'+(done?'':' missing'));
-  icon(id,button);node('strong',button,'',name);node('small',button,'',done?'Found ✓':'Get a clue');
-  button.onclick=()=>{panel.close();centerAt(x/100);say(hint)};
+  picture(friend.id,button);node('strong',button,'',friend.name);
+  node('small',button,'',done?friend.fact:friend.night?'Night friend. Get a clue':'Day friend. Get a clue');
+  button.onclick=()=>{
+   panel.close();
+   if(done){if(!!friend.night!==night)setTime(!night,true);centerAt(friend.x/100);say(friend.hello)}
+   else clue(friend);
+  };
  }
  node('h3',content,'','Places visited');
  if(visits.size)links([...visits].reverse().map(id=>destinations.find(d=>d[0]===id)));
@@ -191,4 +283,5 @@ viewport.addEventListener('click',e=>{
 },true);
 window.addEventListener('resize',()=>centerAt(.5,true));
 window.addEventListener('pageshow',refresh);
-centerAt(.5,true);refresh();
+centerAt(.5,true);showTime();refresh();
+if(tuneful){music.play();music.hide(document.hidden)}

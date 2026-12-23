@@ -1,0 +1,228 @@
+.garden:has(.veg-game) main { margin-top: clamp(16px, 3vh, 32px); }
+.veg-game {
+  width: min(100%, 1090px, max(720px, 200dvh - 640px));
+  padding: 10px 12px 16px;
+}
+.veg-game img { user-select: none; -webkit-user-drag: none; pointer-events: none; object-fit: contain; }
+.veg-story, .veg-footer, .veg-tally, .veg-options, .veg-label, .veg-seeds {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.veg-story { min-height: 72px; margin: 0 auto 8px; padding: 0 10px; }
+.veg-story p { text-align: left; font-size: clamp(17px, 1.55vw, 22px); text-wrap: pretty; flex: 1; }
+.veg-story img { width: 70px; }
+.veg-listen { width: 48px; padding: 0; }
+.veg-game .veg-listen[aria-pressed=true] { background: var(--leaf); color: white; box-shadow: 0 3px #145137; }
+.veg-bed, .veg-meal {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  width: 100%;
+  aspect-ratio: 2;
+  min-height: 320px;
+  background: #774421 url('/wilfreds-garden/bed.webp') center/cover;
+  border-radius: 21px;
+  box-shadow: inset 0 0 0 2px #9e622143;
+  overflow: hidden;
+}
+.veg-week, .veg-sky, .veg-marker, .veg-label, .veg-seeds button {
+  background: var(--paper);
+  border: 2px solid white;
+  border-radius: 99px;
+  box-shadow: 0 3px #dbcda8, 0 6px 12px #55260e44;
+  color: var(--ink);
+}
+.veg-week {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 12px;
+  font-size: 15px;
+  pointer-events: none;
+  z-index: 2;
+}
+.veg-plot { flex: 1; min-width: 0; position: relative; }
+.veg-plot::before, .veg-plot::after, .veg-bed::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.veg-plot::before { background: linear-gradient(#293e61a8, #172d4340 49%, transparent 51%); }
+.veg-plot::after { background: radial-gradient(ellipse at 50% 49%, #1c0d07a3, transparent 70%); top: 49%; z-index: -1; }
+.veg-shaded::before, .veg-damp::after { opacity: 1; }
+.veg-sky {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  top: 11px;
+  right: 12px;
+  width: 46px;
+  height: 46px;
+  z-index: 2;
+}
+.veg-shaded .veg-sky { color: #2b506f; background: #d8e5ff; }
+.veg-target {
+  position: absolute;
+  inset: 15% 0 0;
+  width: 100%;
+  border-radius: 18px;
+}
+.veg-game .veg-target:focus-visible { outline-offset: -5px; box-shadow: none; }
+.veg-marker {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  width: min(58%, 94px);
+  aspect-ratio: 1;
+  padding: 8px;
+  border: 3px dashed #bb762d;
+  background: #fffbeeef;
+}
+.veg-marker img { width: 100%; }
+.veg-label {
+  position: absolute;
+  white-space: nowrap;
+  width: max-content;
+  left: 50%;
+  bottom: 5%;
+  transform: translateX(-50%);
+  min-height: 44px;
+  max-width: 98%;
+  padding: 4px 16px;
+  gap: 5px;
+}
+.veg-label img { width: 38px; }
+.veg-ready .veg-label, .veg-target:not(:disabled):hover .veg-label,
+.veg-seeds button:hover, button.veg-sky:hover { background: var(--gold); }
+.veg-target:disabled .veg-label { background: #d0efff; color: #145676; }
+.veg-target:disabled { cursor: default; }
+.veg-hole {
+  position: absolute;
+  top: 48%; left: 30%; width: 40%; height: 8%;
+  background: radial-gradient(#200c03, #522916 68%, #ba6b32);
+  border-radius: 50%;
+  box-shadow: inset 0 -4px 0 #a55a2c;
+}
+.veg-seeds { position: absolute; inset: 57% 0 4%; gap: 5px; }
+.veg-seeds button {
+  display: grid;
+  justify-items: center;
+  width: min(45%, 108px);
+  padding: 8px 3px;
+  border-radius: 20px;
+}
+.veg-seeds img { width: min(78%, 62px); }
+.veg-plot .veg-seed, .veg-seedling, .veg-taproot, .veg-greens, .veg-roots {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.veg-plot .veg-seed { top: 51%; width: 32%; height: 9%; z-index: 1; }
+.veg-seedling { object-position: bottom; bottom: 50%; width: 75%; height: 18%; }
+.veg-greens { bottom: 49%; width: 94%; }
+.veg-greens img, .veg-taproot img { width: 100%; height: 100%; object-position: bottom; }
+.veg-roots { top: 50%; width: 72%; }
+.veg-taproot { top: 49%; width: 85%; }
+.veg-taproot img { object-position: top; }
+.veg-pour {
+  position: absolute;
+  bottom: 51%;
+  width: min(50%, 130px);
+  height: 30%;
+  left: 48%;
+  pointer-events: none;
+  opacity: 0;
+  animation: veg-pour .95s ease-in-out;
+}
+.veg-pour img { width: 90%; height: 67%; transform: rotate(-22deg); }
+.veg-pour i {
+  position: absolute; left: 3%; top: 59%; background: #85e7ff; border-radius: 90% 60%;
+  width: 7px; height: 14px; border: 1px solid white; animation: veg-drop .33s linear 3;
+}
+.veg-pour i:nth-of-type(2) { left: -10%; animation-delay: .12s; }
+.veg-pour i:nth-of-type(3) { left: 13%; animation-delay: .18s; }
+.veg-footer { justify-content: space-between; flex-wrap: wrap; padding: 12px 10px 0; }
+.veg-tally img { width: 44px; }
+.veg-footer .veg-grow:disabled { opacity: .62; }
+.veg-warning { margin-top: 12px; font-size: 14px; }
+.veg-meal {
+  align-items: flex-end;
+  justify-content: center;
+  background: #b67e35 url('/carrot-quest/playroom.webp') left 80% / 200% auto no-repeat;
+}
+.veg-picnic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 0 0 3%;
+  height: 100%;
+  width: 100%;
+}
+.veg-pet { height: 65%; aspect-ratio: 1; filter: drop-shadow(0 6px 5px #461d0c75); }
+.veg-pet img { width: 100%; height: 100%; }
+.veg-meal .veg-feed { touch-action: none; }
+.veg-meal .veg-feed:active:enabled { transform: none; filter: none; }
+.veg-bite { position: fixed; translate: -50% -75%; pointer-events: none; z-index: 3; }
+.veg-meal .veg-bite img { width: 78px; filter: drop-shadow(0 4px 4px #4b261765); }
+.veg-picnic button img { width: 44px; }
+.veg-picnic .veg-options img { height: 36px; }
+.veg-meal .garden-button { padding: 5px 15px; }
+@media (prefers-reduced-motion: no-preference) {
+  .veg-target:not(:disabled):hover .veg-marker { scale: 1.04; }
+  .veg-greens, .veg-taproot, .veg-roots { transition: height .6s ease; }
+  .veg-plot::before, .veg-plot::after { transition: opacity .45s; }
+  .veg-running::before { background: linear-gradient(#223362cc, transparent 63%); animation: veg-days .85s ease-in-out infinite; }
+  .veg-snack, .veg-munch { animation: veg-chew .42s ease-in-out 4; }
+}
+@keyframes veg-chew { 50% { translate: 0 3px; rotate: 2deg; } }
+@keyframes veg-days { 50% { opacity: 1; } }
+@keyframes veg-drop { to { top: 100%; opacity: .25; } }
+@keyframes veg-pour { 10%, 80% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .veg-pour { display: none; }
+}
+@media (max-width: 710px) {
+  .veg-game { padding: 6px 6px 14px; border-radius: 24px; }
+  .veg-story { padding: 0 4px; min-height: 76px; gap: 5px; }
+  .veg-story p { font-size: 15px; }
+  .veg-story img { width: 50px; }
+  .veg-bed { min-height: clamp(326px, 46dvh, 400px); }
+  .veg-plot .veg-sky { top: 7px; right: 5px; width: 44px; height: 44px; }
+  .veg-week { top: 12px; left: 2px; padding: 3px; font-size: 11px; }
+  .veg-seeds { flex-direction: column; inset: 57% 0 3%; }
+  .veg-seeds button { display: flex; justify-content: center; align-items: center; gap: 2px; width: 97%; min-height: 46px; font-size: 13px; }
+  .veg-seeds img, .veg-label img { width: 25px; }
+  .veg-label { padding: 3px 8px; font-size: 14px; gap: 2px; }
+  .veg-footer { padding: 10px 3px 0; gap: 8px; justify-content: center; }
+  .veg-footer .garden-button, .veg-picnic .garden-button { padding: 6px 12px; font-size: 14px; gap: 4px; }
+  .veg-options { gap: 6px; }
+  .veg-tally { font-size: 13px; }
+  .veg-tally img { width: 30px; }
+  .veg-meal { min-height: 310px; }
+  .veg-picnic { padding-bottom: 10px; }
+}
+@media (max-width: 480px) {
+  .veg-tally { width: 100%; }
+  .veg-footer .garden-button { padding: 6px 10px; }
+}
+@media (max-height: 530px) and (min-width: 620px) {
+  .veg-game { width: min(100%, 690px); padding: 4px 8px 10px; }
+  .veg-story { min-height: 44px; margin: 0 0 6px; }
+  .veg-story img { width: 42px; }
+  .veg-story p { font-size: 15px; }
+  .veg-bed, .veg-meal { min-height: 260px; aspect-ratio: 2.5; }
+  .veg-meal { min-height: 215px; aspect-ratio: 3; }
+  .veg-picnic { padding-bottom: 9px; }
+  .veg-footer { padding-top: 6px; }
+  .veg-label { bottom: 3%; }
+}

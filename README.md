@@ -68,12 +68,21 @@ wingbeats timed to the model's `Flap` clip). Run `node scripts/test-falcon-race.
 
 ### Home map
 
-The home page is an illustrated garden map: six places to tap (Games, Carrot Quest, Explore Garden,
-Falcon Racing, Coloring and Frog Invaders), an **All activities** directory of every route,
-and three tiny friends to find. It is a static page in `public/garden-hub/`, shown through an
-iframe by `app/page.tsx`; open `/garden-hub/index.html` to view it on its own. When a route is
-added or renamed, update the `destinations` list in `hub.js` (and the six anchors in
-`index.html` if it is one of the places on the map). Finds, visited places and the motion
+The home page is an illustrated garden with six places to enter: the Treehouse (Carrot Quest),
+Greenhouse (Explore Garden), Alpine Lake (Falcon Racing), Art Studio (Coloring), Wilfred’s Garden
+and the Lily Pond (Frog Invaders). **All activities** opens `/games`. It is a static page in
+`public/garden-hub/`, shown through an iframe by `app/page.tsx`; open `/garden-hub/index.html` to
+view it on its own.
+
+- **Day and night** follow the clock, from 7 pm to 6 am, until a child taps the sun or moon.
+- **Six animal friends** are hidden in the garden, three by day and three at night. The Journal
+  keeps a fact about each one found and the places visited.
+- **The yellow button** suggests one thing to do next: help with Wilfred’s vegetables, or look for a friend.
+- **The theme music** is an original tune played by `music.js`, slower at night. Browsers hold
+  sound back until the first tap or key press. The note button turns it off.
+
+When a route is added or renamed, update the `destinations` list in `hub.js` (and the anchors in
+`index.html` if it is one of the places on the map). Friends, visited places, music and the motion
 setting are kept in browser local storage under `kidgarden-hub-v1`.
 
 ### Explore Garden
@@ -87,7 +96,7 @@ Open `/explore` to tap through the garden panorama. It is a static page in `publ
 ### Games and field guides
 
 The React activities share the map background, heading and navigation in
-`components/GardenPage.tsx` and `app/garden.css`. The nine game choices are in
+`components/GardenPage.tsx` and `app/garden.css`. The ten game choices are in
 `app/games/page.tsx`. Each cover in `public/game-art/` uses its route name.
 The directory also contains the playfield backgrounds and transparent animal sprites.
 
@@ -117,3 +126,14 @@ optional lettuce on the way to the carrot. Restart keeps earlier mazes’ leaves
 renderer in `app/carrot-quest/scene.ts` casts rays against the same passages
 used for movement. Run `node scripts/test-carrot-quest.cjs` to check camera
 visibility, controls, hints, pickups and level transitions.
+
+### Wilfred’s Garden
+
+Open `/wilfreds-garden` to dig, plant carrots and lettuce, water them and watch
+roots and leaves grow in two-week steps. Try a sunlight or water experiment
+without changing the planted bed. Harvest a snack, then drag it to Wilfred or
+tap to feed him. The speaker reads instructions on devices with speech synthesis.
+The three plots, basket and meal counts are saved locally under `kidgarden-wilfred-v1`.
+
+Run `node scripts/test-vegetable-garden.cjs` to check growth, experiments, meals
+and saved games. The growth rates are simplified for play.

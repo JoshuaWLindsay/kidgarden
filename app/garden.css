@@ -102,9 +102,9 @@
 .garden-button:disabled { opacity: .65; }
 .game-library {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(14px, 2vw, 28px);
-  width: min(100%, 1040px, max(740px, 103vh));
+  width: min(100%, 1160px, max(890px, 126vh));
   margin: 0 auto;
 }
 .game-cover {
@@ -139,10 +139,12 @@
   .garden h1 { grid-row: 2; grid-column: 1 / -1; margin-top: 8px; font-size: clamp(26px, 6.6vw, 42px); }
   .game-library { margin-top: 0; }
 }
+@media (min-width: 861px) {
+  .game-cover:nth-child(-n+2) { grid-column: span 2; }
+  .game-cover:nth-child(-n+2) img { aspect-ratio: 2.35; object-fit: cover; object-position: center 63%; }
+}
 @media (max-width: 860px) {
   .game-library { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 620px; }
-  .game-cover:first-child { grid-column: span 2; }
-  .game-cover:first-child img { aspect-ratio: 2.35; object-fit: cover; object-position: center 68%; }
   .game-cover span { font-size: clamp(16px, 3.7vw, 24px); }
 }
 @media (max-width: 550px) {
