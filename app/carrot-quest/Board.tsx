@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { type Direction, type Run } from '@/lib/carrot-quest';
+import { useGardenWorld } from '@/components/GardenWorld';
 import { createScene, pose } from './scene';
 
 function loadImage(name: string) {
@@ -9,6 +10,7 @@ function loadImage(name: string) {
 }
 
 export default function Board({ run, move }: { run: Run; move: (direction: Direction) => void }) {
+  const { night, still, christmas } = useGardenWorld();
   const canvas = useRef<HTMLCanvasElement>(null);
   const update = useRef<((next: Run) => void) | null>(null);
   const current = useRef(run);
@@ -18,11 +20,10 @@ export default function Board({ run, move }: { run: Run; move: (direction: Direc
     const node = canvas.current!;
     const ctx = node.getContext('2d')!;
     const art = {
-      back: loadImage('back'), treehouse: loadImage('treehouse'),
+      back: loadImage('back'), treehouse: loadImage(`${christmas ? 'christmas-' : ''}treehouse${night ? '-night' : ''}`),
       carrot: loadImage('carrot'), lettuce: loadImage('lettuce'),
     };
     const draw = createScene(ctx, art);
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     function paint() {
       draw(current.current, pose(current.current));
@@ -51,7 +52,7 @@ export default function Board({ run, move }: { run: Run; move: (direction: Direc
         return;
       }
       cancelAnimationFrame(frame);
-      if (reduced.matches || last.level !== next.level || distance > 1 || (distance && angle)) {
+      if (still || last.level !== next.level || distance > 1 || (distance && angle)) {
         draw(next, to);
         return;
       }
@@ -75,7 +76,7 @@ export default function Board({ run, move }: { run: Run; move: (direction: Direc
       observer.disconnect();
       for (const image of Object.values(art)) image.onload = null;
     };
-  }, []);
+  }, [night, still, christmas]);
 
   useEffect(() => {
     update.current?.(run);

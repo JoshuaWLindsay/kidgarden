@@ -1,5 +1,8 @@
 /* Shared with the visual language of the map and the garden-play games. */
 .garden {
+  --garden-map: url('/garden-hub/day.webp');
+  --room: url('/carrot-quest/treehouse.webp');
+  --room-position: center 67%;
   --ink: #174737;
   --leaf: #247456;
   --paper: #fffbee;
@@ -16,12 +19,41 @@
   text-align: center;
   color-scheme: light;
 }
+.garden[data-night=true] {
+  --garden-map: url('/garden-hub/night.webp');
+  --room: url('/carrot-quest/treehouse-night.webp');
+}
+@media (max-aspect-ratio: 1/1) {
+  .garden { --room: url('/carrot-quest/treehouse-tall.webp'); --room-position: center 30%; }
+  .garden[data-night=true] { --room: url('/carrot-quest/treehouse-tall-night.webp'); }
+}
+.treehouse-interior { background: #935829 var(--room) var(--room-position)/cover no-repeat; }
+.treehouse-prop {
+  position: relative;
+  aspect-ratio: 1.572;
+  isolation: isolate;
+}
+.treehouse-prop::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 63% -6% -9%;
+  background: radial-gradient(ellipse, #321607bb 24%, #40190877 53%, transparent 71%);
+}
+.treehouse-prop > img {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 3px #39140280);
+}
+.garden[data-night=true] .treehouse-prop > img { filter: brightness(.8) saturate(.88) drop-shadow(0 6px 4px #130c21bc); }
 .garden::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(#123a290a, #123a2933), #8ab36a url('/garden-hub/map.webp') center/cover;
+  background: linear-gradient(#123a290a, #123a2933), #8ab36a var(--garden-map) center/cover;
 }
 .garden :is(a, button) {
   touch-action: manipulation;
@@ -131,6 +163,27 @@
   border-radius: 50%;
   box-shadow: inset 0 -3px #0002;
 }
+.game-library .garden-trail {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  min-height: clamp(108px, 14vw, 158px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.garden-trail img { object-fit: cover; object-position: 50% 80%; z-index: -1; }
+.game-library .garden-trail span {
+  gap: 10px;
+  padding: 8px 18px 8px 9px;
+  background: var(--paper);
+  border-radius: 40px;
+  box-shadow: var(--lift);
+  font-size: clamp(21px, 2.6vw, 32px);
+}
+.guide-cover img { aspect-ratio: 506 / 334; object-fit: cover; }
+.guide-cover svg, .garden-trail svg { background: var(--leaf); padding: 6px; }
+.guide-cover:last-child svg { background: #b34d79; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .game-cover:hover { transform: translateY(-6px) rotate(-1deg); }
 }
@@ -380,3 +433,71 @@
 @media (max-width: 350px) {
   .garden-header nav svg { display: none; }
 }
+
+.garden[data-christmas=true] {
+  --garden-map: url('/garden-hub/christmas-day.webp');
+  --room: url('/carrot-quest/christmas-treehouse.webp');
+  --leaf: #13634b;
+}
+.garden[data-christmas=true][data-night=true] {
+  --garden-map: url('/garden-hub/christmas-night.webp');
+  --room: url('/carrot-quest/christmas-treehouse-night.webp');
+}
+@media (max-aspect-ratio: 1/1) {
+  .garden[data-christmas=true] { --room: url('/carrot-quest/christmas-treehouse-tall.webp'); }
+  .garden[data-christmas=true][data-night=true] { --room: url('/carrot-quest/christmas-treehouse-tall-night.webp'); }
+}
+.garden[data-christmas=true] .garden-header h1 { color: #981e2a; }
+.garden[data-christmas=true] .garden-header h1 svg { fill: #146447; }
+.garden[data-christmas=true] .garden-home,
+.garden[data-christmas=true] .quest-nav a:first-child { color: #981e2a; }
+
+/* Ornaments hang from the open cage or sit beside the garden instructions. */
+.garden .garden-ornament {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 50%;
+  color: white;
+  border: 2px solid #ffe496;
+  box-shadow: inset -4px -5px 6px #3b082055, 0 3px 4px #481d1366, 0 0 12px #ffe96f;
+  background: radial-gradient(circle at 30% 22%, white, #47cffb 13%, #1861b7 50%, #142c7c);
+}
+.garden .garden-ornament::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  width: 15px;
+  height: 8px;
+  border-radius: 4px 4px 1px 1px;
+  background: linear-gradient(90deg, #b57c25, #ffed88, #b67c1c);
+}
+.garden .quest-cage .garden-ornament {
+  position: absolute;
+  inset: 8% auto auto 17%;
+  width: clamp(44px, .115 * var(--size), 72px);
+  height: auto;
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 30% 22%, white, #ff8561 13%, #d61529 50%, #74132c);
+}
+.garden-ornament svg { width: 62%; height: 62%; }
+.garden-prize {
+  position: fixed;
+  left: 50%;
+  top: 24%;
+  z-index: 5;
+  translate: -50% 0;
+  padding: 10px 18px;
+  background: #13533e;
+  color: white;
+  border-radius: 22px;
+  width: max-content;
+  max-width: 88vw;
+  pointer-events: none;
+}
+/* The cage positions its own message, so keep it above Wilfred's head. */
+.garden .quest-cage .garden-prize { top: auto; bottom: 100%; }

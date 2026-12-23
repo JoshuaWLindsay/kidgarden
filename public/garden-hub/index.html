@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#154632">
 <title>Kid Garden</title>
-<link rel="preload" as="image" href="day.webp">
+<script src="season.js"></script>
 <link rel="stylesheet" href="hub.css">
 </head>
 <body>
@@ -31,7 +31,7 @@
 <main aria-label="Kid Garden">
 <div id="viewport" tabindex="0" aria-label="Garden map. Swipe sideways or use the arrow keys to look around.">
 <div id="scene">
-<img class="panorama" src="day.webp" alt="A path winds from the treehouse and vegetable beds past a greenhouse to a mountain lake and a lily pond." draggable="false">
+<img class="panorama" id="morning" alt="A path winds from the treehouse and vegetable beds past a greenhouse to a mountain lake and a lily pond." draggable="false">
 <img class="panorama" id="evening" alt="" draggable="false">
 <div id="air" aria-hidden="true"></div>
 <nav aria-label="Places in the garden">
@@ -42,6 +42,10 @@
 <a href="/wilfreds-garden" target="_top" class="place" id="vegetables"><span><i><svg><use href="#sprout"/></svg></i>Wilfred’s Garden<svg><use href="#arrow"/></svg></span></a>
 <a href="/garden-game" target="_top" class="place" id="pond"><span><i><svg><use href="#frog"/></svg></i>Lily Pond<svg><use href="#arrow"/></svg></span></a>
 </nav>
+<button id="fir" hidden aria-label="Decorate the Christmas tree">
+  <i class="red"></i><i class="blue"></i><i class="gold"></i>
+  <span></span>
+</button>
 <div id="friends"></div>
 </div>
 </div>

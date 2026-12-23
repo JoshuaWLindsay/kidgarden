@@ -70,13 +70,18 @@ wingbeats timed to the model's `Flap` clip). Run `node scripts/test-falcon-race.
 
 The home page is an illustrated garden with six places to enter: the Treehouse (Carrot Quest),
 Greenhouse (Explore Garden), Alpine Lake (Falcon Racing), Art Studio (Coloring), Wilfred’s Garden
-and the Lily Pond (Frog Invaders). **All activities** opens `/games`. It is a static page in
+and the Lily Pond (Frog Invaders). **All activities** opens `/games` with ten games, Explore Garden,
+three field guides and printable coloring pages. The map is a static page in
 `public/garden-hub/`, shown through an iframe by `app/page.tsx`; open `/garden-hub/index.html` to
 view it on its own.
 
+- **Christmas** is on by default in December. Open the Journal to switch editions for this tab.
+  Tap the fir beside the greenhouse for clues. Find the ornaments in the treehouse and
+  Wilfred’s Garden, then paint the star on the Art Studio tree. Each find decorates the
+  fir and stays in this browser, separately from animal discoveries and planted crops.
 - **Day and night** follow the clock, from 7 pm to 6 am, until a child taps the sun or moon.
-- **Six animal friends** are hidden in the garden, three by day and three at night. The Journal
-  keeps a fact about each one found and the places visited.
+- **Six animal friends** are hidden in the garden, three by day and three at night. Tap one to
+  see a fact. The Journal saves each discovery and offers picture clues for missing friends.
 - **The yellow button** suggests one thing to do next: help with Wilfred’s vegetables, or look for a friend.
 - **The theme music** is an original tune played by `music.js`, slower at night. Browsers hold
   sound back until the first tap or key press. The note button turns it off.
@@ -85,13 +90,17 @@ When a route is added or renamed, update the `destinations` list in `hub.js` (an
 `index.html` if it is one of the places on the map). Friends, visited places, music and the motion
 setting are kept in browser local storage under `kidgarden-hub-v1`.
 
+After `npm run build`, run `node scripts/test-garden-hub.cjs` to check links in the built
+directory, first discoveries, clues, the Journal and music controls. The test simulates
+audio playback. Listen in a browser to check the day and night arrangements.
+
 ### Explore Garden
 
 Open `/explore` to tap through the garden panorama. It is a static page in `public/garden-discoveries/`, shown through an iframe by `app/explore/page.tsx`; open `/garden-discoveries/index.html` to view it on its own. The `pages` array in `garden.js` holds the text, hotspot positions and image tiles, and the "More to explore" links to the other garden pages are in `index.html`.
 
 ### Memory Match, Tic-Tac-Toe and Coloring
 
-`/memory-match`, `/tic-tac-toe` and `/coloring-game` share one static page in `public/garden-play/`, shown through an iframe by each route; open `/garden-play/index.html#memory-match` (or `#tic-tac-toe`, `#coloring-game`) to view a game on its own. `games.js` holds the three games and the sticker book, and `art.js` draws the eight animal friends. Stickers are kept in browser local storage under `kidgarden-play-v1`; coloring pictures last only while the page is open, so **Save picture** downloads one as an SVG. The page background is the home map image, `public/garden-hub/map.webp`.
+`/memory-match`, `/tic-tac-toe` and `/coloring-game` share one static page in `public/garden-play/`, shown through an iframe by each route; open `/garden-play/index.html#memory-match` (or `#tic-tac-toe`, `#coloring-game`) to view a game on its own. `games.js` holds the three games and the sticker book, and `art.js` draws the eight animal friends. Stickers are kept in browser local storage under `kidgarden-play-v1`; coloring pictures last only while the page is open, so **Save picture** downloads one as an SVG. The page background follows the map’s time and season.
 
 ### Games and field guides
 
@@ -117,6 +126,8 @@ the original PNGs for printing or downloading and to the online coloring game.
 
 Open `/carrot-quest` by the treehouse ladder. Drag Wilfred out of his cage to the
 tiles, or select him and then the paw print. The view moves behind his ears.
+The Treehouse button returns to his cage. Put him back in the maze to resume
+at the same spot while the page stays open.
 Tap the middle to walk, tap either side to turn, or swipe down to turn around.
 The arrow pad, keyboard arrows and WASD do the same thing. Hold forward to
 keep walking. Sniff highlights the next turn or step for three squares. Collect

@@ -9,6 +9,8 @@
 <link rel="preload" href="garden.webp" as="image">
 <link rel="preload" href="bunny.webp" as="image">
 <link rel="stylesheet" href="garden.css">
+<script src="../garden-hub/season.js"></script>
+<script>document.documentElement.classList.toggle('christmas',gardenSeason.active())</script>
 </head>
 <body>
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -20,6 +22,7 @@
 <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
 <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
 <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="holly" viewBox="0 0 50 46"><path fill="#13714c" stroke="#fcf6da" stroke-width="2" d="M37 37Q22 29 12 34Q17 24 4 21Q13 15 6 3Q19 10 23 4Q26 16 36 12Q30 22 37 37Z"/><g fill="#df2834" stroke="#fff4ba"><circle cx="30" cy="27" r="6"/><circle cx="41" cy="29" r="6"/><circle cx="34" cy="37" r="6"/></g></symbol>
 <symbol id="leaf" viewBox="0 0 55 46"><path d="M53 40C35 36 16 23 8 10M36 33Q25 21 33 4Q47 13 36 33M24 26Q8 28 2 15Q17 13 24 26M48 38Q30 48 20 38Q34 30 48 38" fill="currentColor" stroke-width="1.4"/></symbol>
 <symbol id="touch" viewBox="0 0 24 24"><path d="M8 12V5a2 2 0 0 1 4 0v6-2a2 2 0 0 1 4 .3V11a2 2 0 0 1 4 1v4q0 6-6 6h-2q-3 0-5-3l-4-5q-1.5-2 1-3 1 0 4 3z"/></symbol>
 </defs></svg>
@@ -30,6 +33,7 @@
 <header>
 <a class="round" href="/" target="_top" aria-label="Kid Garden home" title="Kid Garden home"><svg><use href="#home"/></svg></a>
 <h1><svg><use href="#leaf"/></svg>Explore Garden<svg><use href="#leaf"/></svg></h1>
+<script>if(gardenSeason.active())document.querySelectorAll("h1 use").forEach(el=>el.setAttribute("href","#holly"))</script>
 <button id="journal" aria-label="Open discovery book"><svg><use href="#book"/></svg><span id="count">0 / 6</span></button>
 </header>
 <footer>

@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Garden Games · Kid Garden</title>
+<script src="../garden-hub/season.js"></script>
+<script>
+// Choose the season and time before the page is drawn.
+document.documentElement.classList.toggle('christmas',gardenSeason.active());
+let night=new Date().getHours()<6||new Date().getHours()>=19;
+try {night=(sessionStorage.getItem('kidgarden-hub-time')??(night?'night':'day'))==='night'} catch {}
+document.documentElement.classList.toggle('night',night);
+</script>
 <link rel="stylesheet" href="games.css">
 </head>
 <body>

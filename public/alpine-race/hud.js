@@ -61,6 +61,6 @@ function courseText(){
   c.globalAlpha=Math.min(1,race.fade*3);box(mid-103,H*.204-15,206,30,15,'#06223dc9');
   textLine(race.note,mid,H*.204,13,'#fff4b5');c.globalAlpha=1;
  }
- if(state==="countdown")textLine("Fly through the gold rings!",mid,H*.78,clamp(W*.032,15,22),"#fff8db");
+ if(state==="countdown")textLine("Fly through the rings!",mid,H*.78,clamp(W*.032,15,22),"#fff8db");
  if(state==='countdown')textLine(Math.ceil(countdown),mid,H*.35,Math.min(110,H*.17),'#fff3c2','bold','Georgia');
 }

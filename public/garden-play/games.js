@@ -1,5 +1,6 @@
 'use strict';
 const $ = id=>document.getElementById(id);
+const christmas=gardenSeason.active();
 const games = [
   ['memory-match','Memory Match','Bunny'],
   ['tic-tac-toe','Tic-Tac-Toe','Frog'],
@@ -141,7 +142,7 @@ function memory(){
     const friends=shuffle([...art.names]).slice(0,levels[level]);
     deck=shuffle([...friends,...friends]);
     $('cards').dataset.size=levels[level];
-    $('cards').innerHTML=deck.map((name,i)=>'<button aria-label="Card '+(i+1)+', face down"><span class="back">'+art.sprout+
+    $('cards').innerHTML=deck.map((name,i)=>'<button aria-label="Card '+(i+1)+', face down"><span class="back">'+(christmas?art.svg('Tree'):art.sprout)+
       '</span><span class="front">'+art.svg(name)+'</span></button>').join('');
     Array.from($('cards').children).forEach((item,i)=>item.onclick=()=>flip(i));
     score();
@@ -236,6 +237,7 @@ const paints=[
 ];
 const pages={};
 function color(){
+  const pictures=christmas?['Tree',...art.names]:art.names;
   let selected=0,current=0,shapes;
   $('play').innerHTML='<p>Pick a color, then tap a shape.</p>'+
     '<div id="studio"><div id="sheet"></div><div id="paintbox"><div id="picker">'+
@@ -256,7 +258,7 @@ function color(){
       const n=page.fill[i];
       if(n!=null)count++;
       s.setAttribute('fill',n==null?'#fff':paints[n][1]);
-      s.setAttribute('aria-label','Shape '+(i+1)+', '+(n==null?'unpainted':paints[n][0]));
+      s.setAttribute('aria-label',(s.hasAttribute('data-star')?'Star':'Shape '+(i+1))+', '+(n==null?'unpainted':paints[n][0]));
     });
     $('undo').disabled=!page.history.length;
     $('reset').disabled=!count;
@@ -271,9 +273,11 @@ function color(){
     render();
   }
   function picture(index){
-    current=(index+art.names.length)%art.names.length;
-    const name=art.names[current];
+    current=(index+pictures.length)%pictures.length;
+    const name=pictures[current];
     $('subject').textContent=name;
+    $('play').querySelector('p').textContent=name==='Tree'&&!gardenSeason.found('gold')
+      ?'Paint the star to find a golden ornament!' : 'Pick a color, then tap a shape.';
     $('sheet').innerHTML=art.scene(name);
     shapes=Array.from($('sheet').querySelectorAll('[fill]:not([fill="none"])')).filter(s=>!s.closest('[pointer-events="none"]'));
     pages[current]??={fill:[],history:[]};
@@ -283,6 +287,11 @@ function color(){
         const fill=pages[current].fill.slice();
         if(fill[i]===selected)return;
         fill[i]=selected;change(fill);
+        if(name==='Tree'&&s.hasAttribute('data-star')&&!gardenSeason.found('gold')){
+          const saved=gardenSeason.collect('gold');
+          $('play').querySelector('p').textContent=saved?'A golden ornament is on your garden tree!':'You found the star! Saving is off.';
+          notice('Golden ornament found!');
+        }
       };
       s.onclick=paint;
       s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();paint()}};
@@ -305,7 +314,7 @@ function color(){
     });
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}));
-    link.download='Kid-Garden-'+art.names[current]+'.svg';
+    link.download='Kid-Garden-'+pictures[current]+'.svg';
     document.body.append(link);
     link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(link.href),30000);

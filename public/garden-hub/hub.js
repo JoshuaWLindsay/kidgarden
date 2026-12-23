@@ -1,6 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const viewport=$('viewport'), scene=$('scene'), panel=$('panel'), content=$('content');
+let christmas=gardenSeason.active();
 const destinations=[
  ['games','Games','games','#735bb7'],
  ['explore','Explore Garden','search','#237549'],
@@ -29,7 +30,7 @@ const friends=[
   hello:'Tickle, tickle!',fact:'Ladybugs eat tiny insects called aphids.'},
  {id:'firefly',name:'Firefly',night:true,x:50,y:68,hint:'Look for a little light on the garden path.',
   hello:'Blink, blink!',fact:'A firefly is a beetle that makes its own light.'},
- {id:'moth',name:'Luna moth',night:true,x:66,y:44,hint:'Look by the purple flowers beside the greenhouse.',
+ {id:'moth',name:'Luna moth',night:true,x:35,y:44,hint:'Look by the purple flowers beside the greenhouse.',
   hello:'Shh, hello!',fact:'The long tails on a luna moth help it get away from bats.'},
  {id:'owl',name:'Owl',night:true,x:22.7,y:26.5,hint:'Who is sitting on the treehouse railing?',
   hello:'Hoo, hoo!',fact:'An owl turns its whole head to look around, because its eyes stay still.'}
@@ -73,6 +74,7 @@ function route(a,id){
 const places=[...document.querySelectorAll('.place')];
 [...places,$('all')].forEach(a=>route(a,a.getAttribute('href').slice(1)));
 function refresh(){
+ if(christmas)decorate();
  $('count').textContent=found.size+'/'+friends.length;
  $('journal').setAttribute('aria-label','Journal, '+found.size+' of '+friends.length+' animal friends found');
  places.forEach(a=>a.classList.toggle('been',visits.has(a.dataset.path)));
@@ -118,7 +120,12 @@ function suggest(){
 }
 function clue(friend){
  if(!!friend.night!==night)setTime(!night,true);
- centerAt(friend.x/100);say(friend.hint);
+ centerAt(friend.x/100);
+ const holidayClues={butterfly:'Look beside the Christmas tree.',lady:'Look by the orange flowers in the snow.'};
+ say(christmas&&holidayClues[friend.id]||friend.hint,friend.y>60);
+ const target=$('find-'+friend.id);
+ target.classList.add('hinted');
+ target.focus({preventScroll:true});
 }
 function showTime(){
  const evening=$('evening');
@@ -126,7 +133,7 @@ function showTime(){
  if(night&&!evening.getAttribute('src')){
   evening.onload=()=>document.documentElement.classList.toggle('night',night);
   evening.onerror=()=>evening.removeAttribute('src'); // Try again on the next switch.
-  evening.src='night.webp';
+  evening.src=christmas?'christmas-night.webp':'night.webp';
  }
  document.documentElement.classList.toggle('night',night&&evening.complete&&evening.naturalWidth>0);
  const label=night?'Switch to day':'Switch to night';
@@ -135,6 +142,7 @@ function showTime(){
  music.time(night);
 }
 function setTime(value,quiet=false){
+ clearMessage();
  night=value;
  try { sessionStorage.setItem('kidgarden-hub-time',night?'night':'day') } catch {}
  showTime();refresh();
@@ -166,9 +174,25 @@ function motion(){
 $('motion').onclick=()=>{paused=!paused;motion();save()};
 motion();
 let timer;
-function say(text){
- clearTimeout(timer);$('message').textContent=text;$('message').hidden=false;
- timer=setTimeout(()=>$('message').hidden=true,3600);
+const message=$('message');
+function clearMessage(){
+ clearTimeout(timer);
+ message.hidden=true;
+ message.replaceChildren();
+ document.querySelector('.hinted')?.classList.remove('hinted');
+}
+function say(text,high=false,friend=null){
+ clearMessage();
+ message.classList.toggle('high',high);
+ message.classList.toggle('discovery',!!friend);
+ if(friend){
+  picture(friend.id,message);
+  const caption=node('span',message);
+  node('strong',caption,'',text);
+  node('span',caption,'',friend.fact);
+ }else message.textContent=text;
+ message.hidden=false;
+ timer=setTimeout(clearMessage,friend?7500:4800);
 }
 function bloom(x,y){
  const flower=icon('daisy',scene);flower.classList.add('bloom');
@@ -186,8 +210,15 @@ for(const friend of friends){
   found.add(id);save();refresh();music.chime();
   const cx=b.offsetLeft,cy=b.offsetTop;
   if(!paused)for(let i=0;i<5;i++)bloom(cx+54*Math.cos(i*1.257),cy+54*Math.sin(i*1.257));
-  say(!first?hello+' '+fact:found.size===friends.length?'You found all six friends!':name+' found!  ·  '+found.size+' of '+friends.length);
+  const title=!first?hello:found.size===friends.length?'You found all six friends!':name+' found!  ·  '+found.size+' of '+friends.length;
+  say(title,y>60,friend);
  };
+}
+for(let i=0;i<48;i++){
+ const flake=node('i',$('air'),'flake');
+ flake.style.left=(i*37%100)+'%';
+ flake.style.animationDelay=(-i*1.29)+'s';
+ flake.style.animationDuration=(8+i%7)+'s';
 }
 for(let i=0;i<19;i++){
  const mote=node('i',$('air'),'pollen');
@@ -195,8 +226,14 @@ for(let i=0;i<19;i++){
  mote.style.animationDelay=(-i*.57)+'s';
 }
 for(let i=0;i<2;i++)node('i',$('air'),'ring').style.animationDelay=(-i*2)+'s';
+// Keep reflections on the lake, with smaller lights along the path after dark.
+for(const [i,[x,y]] of [[84,40],[88,43],[92,39],[95,42],[76,73],[88,81]].entries()){
+ const glint=node('i',$('air'),'glint');
+ glint.style.left=x+'%';glint.style.top=y+'%';
+ glint.style.animationDelay=(-i*.83)+'s';
+}
 function startPanel(title){
- $('message').hidden=true;
+ clearMessage();
  $('title').textContent=title;content.replaceChildren();
 }
 function openPanel(){panel.showModal();panel.scrollTop=0;$('close').focus({preventScroll:true})}
@@ -210,6 +247,16 @@ function links(items){
 }
 $('journal').onclick=()=>{
  startPanel('Journal');
+ const switcher=node('button',content,'season-switch',christmas?'Visit the regular garden':'Visit the Christmas garden');
+ switcher.onclick=()=>{
+  christmas=!christmas;
+  gardenSeason.choose(christmas);
+  panel.close();showSeason();showTime();refresh();
+  centerAt(christmas ? .65 : .5);
+ };
+ if(christmas)node('button',content,'season-hunt','Decorate the Christmas tree').onclick=()=>{
+  panel.close();showHunt();
+ };
  node('p',content,'',found.size===friends.length?'You found all six animal friends!':'Six animal friends live in the garden. Three come out by day and three at night.');
  const shelf=node('div',content,'finds');
  for(const friend of friends){
@@ -281,7 +328,56 @@ viewport.addEventListener('click',e=>{
   bloom(e.clientX-box.left,e.clientY-box.top);
  }
 },true);
-window.addEventListener('resize',()=>centerAt(.5,true));
-window.addEventListener('pageshow',refresh);
-centerAt(.5,true);showTime();refresh();
+window.addEventListener('resize',()=>centerAt(christmas ? .55 : .5,true));
+// The tree lives in the painting. The three decorations reflect visits to other games.
+const fir=$('fir');
+const hunts=[
+ ['carrot-quest','Look on Wilfred’s cage'],
+ ['wilfreds-garden','Search Wilfred’s Garden'],
+ ['coloring-game','Paint the star in the Art Studio']
+];
+function showSeason(){
+ document.documentElement.classList.toggle('christmas',christmas);
+ $('morning').alt=christmas?'A snowy path leads from Wilfred’s treehouse past a greenhouse and a Christmas tree to the lake and pond.':'A path winds from the treehouse and vegetable beds past a greenhouse to a mountain lake and a lily pond.';
+ $('morning').src=christmas?'christmas-day.webp':'day.webp';
+ $('evening').removeAttribute('src');
+ fir.hidden=!christmas;
+ music.season(christmas);
+}
+function decorate(){
+ const count=gardenSeason.colors.filter(gardenSeason.found).length;
+ for(const color of gardenSeason.colors)fir.querySelector('.'+color).hidden=!gardenSeason.found(color);
+ fir.querySelector('span').textContent=count===3?'★ 3/3':count+'/3';
+ fir.classList.toggle('complete',count===3);
+ fir.setAttribute('aria-label','Christmas tree, '+count+' of 3 ornaments. Get clues');
+}
+function showHunt(){
+ const complete=gardenSeason.colors.every(gardenSeason.found);
+ startPanel(complete?'Merry Christmas!':'Trim the tree');
+ node('p',content,'',complete?'You found all three ornaments! Look for the glowing star on top.':'Find three ornaments to hang on the tree. Tap a clue to go there.');
+ const list=node('div',content,'routes ornaments');
+ hunts.forEach(([id,clue],i)=>{
+  const color=gardenSeason.colors[i];
+  const a=node('a',list);route(a,id);
+  node('i',a,color);node('span',a,'',clue);
+  icon(gardenSeason.found(color)?'tick':'arrow',a);
+ });
+ node('button',content,'back','Back to the tree').onclick=()=>{panel.close();centerAt(.65)};
+ openPanel();
+}
+fir.onclick=()=>{music.chime();showHunt()};
+function arrive(){
+ // A page restored with Back may predate the latest switch in this tab.
+ if(gardenSeason.active()!==christmas){
+  christmas=gardenSeason.active();
+  showSeason();showTime();
+ }
+ refresh();
+ const color=christmas&&gardenSeason.homecoming();
+ if(!color)return;
+ centerAt(.65,true);
+ say(gardenSeason.colors.every(gardenSeason.found)?'Merry Christmas! You decorated the whole tree!':'Your '+color+' ornament is on the tree!');
+}
+window.addEventListener('pageshow',arrive);
+centerAt(christmas ? .55 : .5,true);showSeason();showTime();arrive();
 if(tuneful){music.play();music.hide(document.hidden)}

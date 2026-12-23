@@ -33,7 +33,7 @@ function change(s){
  $('restart').textContent=s==='paused'?'Restart':'Race again';
  if(s==='paused'||s==='finished'||s==='intro'){sound.stop();resetPad()}
  if(s==='countdown'||s==='racing'){if(!muted)sound.play()}
- if(s==='paused'){$('title').textContent='Flight paused';$('results').textContent='Fly through the gold rings to refill boost.';$('resume').focus()}
+ if(s==='paused'){$('title').textContent='Flight paused';$('results').textContent='Fly through the rings to refill boost.';$('resume').focus()}
  if(s==='finished')$('restart').focus();
 }
 function start(){

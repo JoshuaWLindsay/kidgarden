@@ -151,7 +151,9 @@ export function createScene(ctx: Brush, art: Art) {
     const sin = Math.sin(camera.angle), cos = Math.cos(camera.angle);
     // Keep the lens inside the current corridor, just behind Wilfred.
     const x = camera.x - .29 * sin, z = camera.z + .29 * cos;
-    const f = Math.min(w * .45, h * .69), horizon = h * .47 + bounce * h * .012;
+    // Tighten tall views, but leave the openings on both sides of a wall in sight.
+    const f = Math.min(Math.max(w * .45, h * .42), w * .58, h * .69);
+    const horizon = h * .47 + bounce * h * .012;
     for (let y = Math.ceil(horizon); y < h; y++) {
       const d = f * eye / (y + .5 - horizon);
       if (d > 13) continue;
@@ -228,7 +230,7 @@ export function createScene(ctx: Brush, art: Art) {
     }
 
     if (!art.back.naturalWidth) return;
-    const head = Math.min(w * .71, h * .96);
+    const head = Math.min(w * .85, h * .96);
     ctx.save();
     ctx.translate(w * .5 + head * lean * .04, h * (1 - bounce * .018));
     ctx.rotate(lean * .055);

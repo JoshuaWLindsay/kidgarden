@@ -123,8 +123,28 @@ export function createWorld(canvas, lakeImage, islandImage) {
   ringShape.morphAttributes.position = [new THREE.TorusGeometry(radius, TUBE[1], 10, 96).attributes.position];
   const gold = new THREE.Color('#ffc233'), goldGlow = new THREE.Color('#b25c00'), pale = new THREE.Color('#ffe9b8'), paleGlow = new THREE.Color('#8d7a55');
   const cleared = new THREE.Color('#fff7d1'), missed = new THREE.Color('#8fa6b5');
+  // Wrap a single peppermint stripe texture around the same torus and hit area.
+  let stripes = null;
+  if (gardenSeason.active()) {
+    const stripe = document.createElement('canvas');
+    stripe.width = stripe.height = 128;
+    const brush = stripe.getContext('2d');
+    brush.fillStyle = '#fffaf0';
+    brush.fillRect(0, 0, 128, 128);
+    brush.fillStyle = '#db1635';
+    for (const x of [-128, 0, 128]) {
+      brush.beginPath();
+      brush.moveTo(x, 0); brush.lineTo(x + 58, 0);
+      brush.lineTo(x + 186, 128); brush.lineTo(x + 128, 128);
+      brush.fill();
+    }
+    stripes = new THREE.CanvasTexture(stripe);
+    stripes.wrapS = THREE.RepeatWrapping;
+    stripes.repeat.x = 16;
+    stripes.colorSpace = THREE.SRGBColorSpace;
+  }
   const rings = course.map((g) => {
-    const material = new THREE.MeshPhongMaterial({ transparent: true, shininess: 70, specular: 0xfff1c0 });
+    const material = new THREE.MeshPhongMaterial({ map: stripes, transparent: true, shininess: 70, specular: 0xfff1c0 });
     const mesh = new THREE.Mesh(ringShape, material);
     const halo = new THREE.Mesh(ringShape, new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false }));
     mesh.position.set(g.x, g.y, -g.d); halo.position.copy(mesh.position);
@@ -223,6 +243,10 @@ export function createWorld(canvas, lakeImage, islandImage) {
         ring.mesh.scale.setScalar(1);
         m.color.copy(next ? pale : gold);
         m.emissive.copy(next ? paleGlow : goldGlow).multiplyScalar(next ? 1 : 0.8 + 0.16 * Math.sin(t * 5));
+        if (stripes) {
+          m.color.set(0xffffff);
+          m.emissive.multiplyScalar(0.16);
+        }
         m.opacity = next ? 0.5 / next : 1;
       }
       m.depthWrite = m.opacity > 0.45;

@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Droplet, FastForward, Sun, Volume2, VolumeX, X } from 'lucide-react';
+import Ornament from '@/components/Ornament';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   comparison, crops, newGarden, restoreGarden, ripe, updateGarden,
   type Crop, type Experiment, type Garden, type Tool,
@@ -162,9 +164,10 @@ export default function VegetableGarden() {
   if (samples && trial?.test === 'water') samples.reverse();
 
   return (
-    <section className="veg-game garden-panel" aria-label="Wilfred’s vegetable garden">
+    <section className={food ? 'veg-game veg-visit' : 'veg-game garden-panel'} aria-label="Wilfred’s vegetable garden">
       <header className="veg-story">
         <Picture name="front" alt="Wilfred the guinea pig" />
+        <Ornament color="blue" />
         <p role="status">{message}</p>
         {canRead && (
           <button className="garden-button soft veg-listen" onClick={() => setRead(!read)}
@@ -177,9 +180,12 @@ export default function VegetableGarden() {
       {food ? (
         <div className="veg-meal">
           <div className="veg-picnic">
-            <div ref={pet} className="veg-pet">
-              <Picture name={snack ? (food === 'carrot' ? 'munch' : 'snack') : 'front'}
-                alt={snack ? `Wilfred enjoying his ${food}` : 'Wilfred waiting for a snack'} />
+            <div className="veg-cage treehouse-prop">
+              <Image src="/carrot-quest/cage.webp" width={915} height={582} alt="Wilfred’s open cage" unoptimized draggable={false} />
+              <div ref={pet} className="veg-pet">
+                <Picture name={snack ? (food === 'carrot' ? 'munch' : 'snack') : 'front'}
+                  alt={snack ? `Wilfred enjoying his ${food}` : 'Wilfred waiting for a snack'} />
+              </div>
             </div>
             {!snack ? (
               <button ref={firstAction} className="veg-feed garden-button gold"

@@ -64,6 +64,9 @@ footer{position:absolute;z-index:4;left:var(--g);right:var(--g);bottom:max(env(s
 #air{pointer-events:none}
 .pollen{position:absolute;width:5px;height:5px;border-radius:60%;background:#fffcd5;box-shadow:0 0 10px 2px #ffe77c;animation:float 7s ease-in-out infinite;opacity:0}
 @keyframes float{0%{transform:translate(0,20px);opacity:0}45%{opacity:.87}100%{opacity:0;transform:translate(45px,-60px)}}
+.night .pollen{background:#fffdb3;box-shadow:0 0 5px 2px #ffe049,0 0 15px 6px #ffbf3970;animation-duration:9s}
+.glint{position:absolute;width:clamp(16px,2.5vw,44px);height:2px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px #edffff88;animation:glint 4.7s ease-in-out infinite}
+@keyframes glint{0%,40%,100%{opacity:0;scale:.1 1}70%{opacity:.92;scale:1 1;translate:25% -1px}}
 .ring{position:absolute;left:83%;top:78.5%;width:9%;height:3.8%;border:2px solid #e8ffffcf;translate:-50% -50%;border-radius:50%;animation:water 4s linear infinite}
 @keyframes water{0%{opacity:0;scale:.78}25%{opacity:.85}100%{scale:1.78;opacity:0}}
 .bug{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;z-index:2;width:clamp(52px,5.1vw,83px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;filter:drop-shadow(0 2px 1px #14281268) drop-shadow(0 0 6px #ffeb9c9c)}
@@ -78,9 +81,15 @@ footer{position:absolute;z-index:4;left:var(--g);right:var(--g);bottom:max(env(s
 @keyframes flutter{50%{scale:.71 1}}
 @keyframes turn{0%,75%,100%{transform:rotate(25deg)}85%{transform:rotate(4deg)}}
 .bug.found:after{content:"✓";background:var(--pine);color:white;border:2px solid white;font-size:12px;border-radius:50%;position:absolute;bottom:5%;right:0;width:16px;height:16px}
+.bug.hinted:before{content:"";position:absolute;inset:-30%;border:3px dashed #fffcd2;border-radius:50%;box-shadow:0 0 12px #ffdc41,inset 0 0 15px #ffdc41;animation:hint 1.6s ease-in-out infinite}
+@keyframes hint{50%{scale:1.14;opacity:.6}}
 .bloom{position:absolute;width:54px;height:54px;translate:-50% -50%;animation:bloom 1.55s ease-out both;pointer-events:none;z-index:3}
 @keyframes bloom{0%{scale:.15;rotate:-50deg}30%,70%{scale:1;opacity:1}100%{translate:-50% -135%;scale:.7;opacity:0;rotate:40deg}}
 #message{bottom:calc(var(--s) + 6vh);max-width:92vw;border-radius:22px;padding:12px 21px;color:white;text-align:center;background:#113d33f5;box-shadow:0 4px 18px #1234;font-size:16px;pointer-events:none;width:max-content}
+#message.high{top:calc(var(--s) + 6vh);bottom:auto}
+#message.discovery{display:flex;align-items:center;gap:14px;padding:10px 20px 10px 10px;width:min(435px,92vw);text-align:left;font-weight:500;line-height:1.35}
+#message.discovery img{width:clamp(52px,10vw,72px);border-radius:50%;background:#fffbee;padding:5px}
+#message.discovery strong{display:block;color:#ffe08a;margin-bottom:3px;font-weight:800}
 dialog{background:#fffbee;color:var(--pine);width:min(600px,94vw);max-height:88vh;max-height:88dvh;padding:clamp(18px,4vw,36px);border:none;border-radius:30px;box-shadow:0 15px 50px #06281f70;overscroll-behavior:contain}
 dialog::backdrop{background:#072c26a6;backdrop-filter:blur(4px)}
 #close{display:grid;place-items:center;border-radius:50%;position:absolute;right:16px;top:16px;background:#e4eddb;width:42px;height:42px}
@@ -99,6 +108,8 @@ h3{margin:22px 0 10px;font-size:18px}
 .find small{line-height:1.35;font-weight:600}
 .back{justify-content:center;margin:20px auto 0;padding:12px 24px;background:var(--pine);color:white}
 @media(max-width:600px){
+ #message.high{top:calc(max(env(safe-area-inset-top),clamp(14px,2.7vh,36px)) + 2*var(--s) + 24px)}
+ #message.discovery{gap:9px;font-size:14px;padding-right:12px}
  h1{font-size:clamp(22px,6.8vw,31px)}
  header{gap:8px}
  #journal span{display:none}
@@ -124,7 +135,33 @@ h3{margin:22px 0 10px;font-size:18px}
  .bug{width:46px}
 }
 html.still *,html.still *:before,html.still *:after{transition:none!important;animation:none!important}
-html.still .ring,html.still .pollen{display:none}
+html.still .ring,html.still .pollen,html.still .glint{display:none}
 #find-lady{top:min(var(--y),calc(100% - var(--s) - 3vh - 40px))}
 @media(max-height:530px){#find-lady{top:min(77%,calc(100% - 86px))}}
 @media(max-width:360px){h1{font-size:20px}header{gap:5px}}
+
+/* The star and branches belong to the panorama. Position the new ornaments on them. */
+#fir{position:absolute;z-index:2;left:65.3%;top:19%;translate:-50%;width:9.5%;height:31%;border-radius:50%}
+#fir span{position:absolute;top:88%;left:50%;translate:-50%;border-radius:24px;padding:5px 11px;color:white;background:#a52328;box-shadow:0 2px 0 #762129,0 0 0 2px #fff5c7;white-space:nowrap;font-size:clamp(13px,1.1vw,19px)}
+#fir i,.ornaments i{background:radial-gradient(circle at 33% 27%,white 3%,var(--shine) 18%,var(--glass) 61%,#5f162c 100%);box-shadow:0 0 0 1px #fff6bb,0 0 9px 2px #ffd775;border-radius:50%}
+#fir i{position:absolute;width:18%;aspect-ratio:1;translate:-50% -50%}
+.red{--shine:#ff8a69;--glass:#cf1027;top:33%;left:49%}
+.blue{--shine:#9bfdff;--glass:#1964d2;top:57%;left:30%}
+.gold{--shine:#fffe91;--glass:#ee980d;top:67%;left:68%}
+#fir.complete:before{content:'';position:absolute;left:49%;top:9%;translate:-50% -50%;width:48%;aspect-ratio:1;box-shadow:0 0 23px 5px #ffe05b,inset 0 0 13px #fff2a9;border-radius:50%;animation:starshine 2s ease-in-out infinite alternate}
+@keyframes starshine{from{opacity:.28;scale:.6}}
+.season-switch,.season-hunt{padding:11px 16px;margin:6px 6px 12px 0;background:#e2efda;border-radius:26px;font-size:15px;min-height:44px}
+.season-hunt,.christmas #journal b{background:#a52328;color:white}
+.routes.ornaments{grid-template-columns:1fr;margin:16px 0}
+.ornaments a{padding:14px 18px;gap:16px}
+.ornaments i{width:26px;height:26px}
+.flake,.christmas .pollen{display:none}
+.christmas .flake{display:block;position:absolute;top:-2%;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:snow linear infinite}
+.christmas .flake:nth-child(even){width:3px;height:3px;opacity:.74}
+@keyframes snow{0%{transform:translate(-2vw,0)}50%{transform:translate(2vw,50vh)}100%{transform:translate(-1vw,104vh)}}
+.christmas.still .flake{display:none}
+.christmas #find-butterfly{left:74%}
+.christmas #all{background:#a52328;color:white;box-shadow:0 3px #7d161d,0 8px 20px #45111566}
+.christmas #all svg{background:var(--paper);border-radius:8px;padding:2px}
+.christmas h1{color:#9b1b26}
+@media(prefers-reduced-motion:reduce){.christmas .flake{display:none}#fir.complete:before{animation:none}}

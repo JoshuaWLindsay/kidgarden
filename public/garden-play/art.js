@@ -40,6 +40,14 @@ const art = (() => {
       oval('#ab76bf',50,64,10,21)+oval('#ffe1a0',50,47,18,16)+face(45,8)
   };
   const names=Object.keys(draw);
+  // Keep the tree out of the animal list used by Memory Match and stickers.
+  draw.Tree=()=>path('#92522d','M43 68H57V98H43Z')+
+    path('#16704c','M50 35L9 85Q50 94 91 85Z')+
+    path('#339352','M50 23L16 64Q50 72 84 64Z')+
+    path(leaf,'M50 13L24 45Q50 52 76 45Z')+
+    oval('#fc4646',41,38,4)+oval(honey,61,56,4.5)+oval('#4484dc',37,59,5)+
+    oval('#ff6fb1',26,78,4.5)+oval(honey,51,75,5)+oval('#fc4646',72,78,5)+
+    '<path data-star="" fill="'+honey+'" d="M50 2L54 11L64 12L56 19L59 29L50 24L41 29L44 19L36 12L46 11Z"/>';
   function svg(name, label=''){
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" '+
       (label?'role="img" aria-label="'+label+'"':'aria-hidden="true"')+
@@ -52,7 +60,8 @@ const art = (() => {
       path('#c0eafa','M1 1H99V99H1Z')+oval(honey,85,15,10)+
       path('white','M9 23C-1 20 8 9 13 12C17 1 31 6 31 13C41 12 43 23 34 23Z')+
       path(leaf,'M1 84Q43 64 99 83V99H1Z')+'<g transform="translate(10 12) scale(.8)" stroke-width="2.1">'+draw[name]()+'</g>'+
-      pair(flower)+'</svg>';
+      (name==='Tree'?pair(()=>path('#da253e','M4 81H24V96H4Z')+path(honey,'M11 81H17V96H11Z')+
+        path('#f05052','M3 76H25V82H3Z')+path(honey,'M14 76C-3 70 9 61 14 76C17 60 30 69 14 76Z')):pair(flower))+'</svg>';
   }
   const sprout='<svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="#fff4bf" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">'+
     path('#b3da72','M49 60Q20 62 18 33Q47 31 49 60Z')+path('#e3f49c','M51 50Q49 21 82 19Q79 48 51 50Z')+

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import GardenWorld from './GardenWorld';
 import Link from 'next/link';
 import { Gamepad2, House, Search } from 'lucide-react';
 
@@ -16,7 +17,7 @@ export default function GardenPage({ title, children, directory = false }: {
   directory?: boolean;
 }) {
   return (
-    <div className="garden">
+    <GardenWorld>
       <header className="garden-header">
         <Link className="garden-home" href="/" aria-label="Kid Garden home">
           <House fill="#acd36b" aria-hidden="true" /> Kid Garden
@@ -30,6 +31,6 @@ export default function GardenPage({ title, children, directory = false }: {
         </nav>
       </header>
       <main>{children}</main>
-    </div>
+    </GardenWorld>
   );
 }

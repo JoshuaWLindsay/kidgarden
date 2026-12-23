@@ -22,13 +22,17 @@ function ring(ctx,out,note,at,volume,length,overtone=0){
  }
 }
 // A music box over plucked chords by day, and a slower lullaby at night.
-function playBar(ctx,out,index,at,night){
+function playBar(ctx,out,index,at,night,christmas){
  const beat=night?.86:.56, step=index%tune.length, chord=chords[step];
  // Every other time round, the middle of the tune rests and the chords carry on.
  const resting=Math.floor(index/tune.length)%2===1&&step>7&&step<12;
  if(!resting)tune[step].forEach((note,i)=>{
   if(note)ring(ctx,out,note-(night?12:0),at+i*beat,night?.15:.13,night?2.6:1.7,.16);
  });
+ // Two soft answering bells in the spaces between phrases.
+ if(christmas && step%2===1){
+  [2,3].forEach((voice,i)=>ring(ctx,out,chord[voice]+(night?12:24),at+beat*(2.5+i*.5),.048,1.8,.28));
+ }
  ring(ctx,out,chord[0],at,.17,beat*3.4);
  const pattern=night?[1,2,3,2]:[1,2,3,2,1,3,2,3];
  pattern.forEach((voice,i)=>ring(ctx,out,chord[voice],at+i*beat*4/pattern.length,.05,beat*1.8));
@@ -38,12 +42,12 @@ function playBar(ctx,out,index,at,night){
 // changed(playing) runs whenever the sound really starts or stops, which can be
 // later than play() because browsers hold sound back until the first tap.
 function createMusic(changed){
- let ctx,master,wanted=false,night=false,bar=0,next=0,timer,rest;
+ let ctx,master,wanted=false,night=false,christmas=false,bar=0,next=0,timer,rest;
  const playing=()=>wanted&&ctx?.state==='running';
  function fill(){
   if(!playing())return;
   if(next<ctx.currentTime)next=ctx.currentTime+.08;
-  while(next<ctx.currentTime+1.2)next+=playBar(ctx,master,bar++,next,night);
+  while(next<ctx.currentTime+1.2)next+=playBar(ctx,master,bar++,next,night,christmas);
  }
  function level(value,time){
   const now=ctx.currentTime;
@@ -81,9 +85,10 @@ function createMusic(changed){
    if(!ctx||!wanted)return;
    (hidden?ctx.suspend():ctx.resume()).catch(()=>{});
   },
+  season(enabled){christmas=enabled},
   time(isNight){night=isNight},
   chime(){
-   if(playing())[79,84,88].forEach((note,i)=>ring(ctx,master,note,ctx.currentTime+i*.1,.16,1.2,.2));
+   if(playing())(christmas?[76,79,84,88,91]:[79,84,88]).forEach((note,i)=>ring(ctx,master,note,ctx.currentTime+i*.1,.16,1.2,.2));
   }
  };
 }

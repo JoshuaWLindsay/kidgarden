@@ -1,4 +1,4 @@
-import GardenPage from '@/components/GardenPage';
+import GardenWorld from '@/components/GardenWorld';
 import CarrotQuest from './CarrotQuest';
 import './quest.css';
 
@@ -9,8 +9,8 @@ export const metadata = {
 
 export default function CarrotQuestPage() {
   return (
-    <GardenPage title="Carrot Quest">
-      <CarrotQuest />
-    </GardenPage>
+    <GardenWorld className="quest-world">
+      <main aria-label="Carrot Quest"><CarrotQuest /></main>
+    </GardenWorld>
   );
 }

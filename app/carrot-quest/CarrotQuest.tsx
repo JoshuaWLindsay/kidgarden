@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { CornerUpLeft, CornerUpRight, Undo2, ArrowUp, ChevronRight, RotateCcw, Volume2, VolumeX, Wind } from 'lucide-react';
+import { ArrowLeft, CornerUpLeft, CornerUpRight, Undo2, ArrowUp, ChevronRight, RotateCcw, Volume2, VolumeX, Wind } from 'lucide-react';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { begin, directions, mazes, passages, play, scent, type Direction } from '@/lib/carrot-quest';
 import Board from './Board';
@@ -48,6 +48,11 @@ function useChimes() {
 
 export default function CarrotQuest() {
   const [inside, setInside] = useState(false);
+  const visited = useRef(false);
+  const enter = useCallback(() => {
+    visited.current = true;
+    setInside(true);
+  }, []);
   const [run, act] = useReducer(play, 0, begin);
   const { sound, setSound, prepare, chime } = useChimes();
   const maze = mazes[run.level];
@@ -112,7 +117,7 @@ export default function CarrotQuest() {
     else if (run.hint.length > previous.hint.length) chime([392, 523]);
   }, [run, won, chime]);
 
-  if (!inside) return <Treehouse enter={() => setInside(true)} />;
+  if (!inside) return <Treehouse enter={enter} returning={visited.current} />;
   const moves = passages(run);
   const hint = scent(run);
   const status = hint ? commands[hint] + '!' : moves.length === 1 && moves[0] === 'down'
@@ -141,16 +146,18 @@ export default function CarrotQuest() {
           </section>
         )}
       </div>
-      <section className="garden-panel quest-panel" aria-label="Maze controls">
+      {!won && <section className="quest-panel" aria-label="Maze controls">
+        <button className="garden-button soft quest-return" aria-label="Back to the treehouse"
+          onClick={() => setInside(false)}><ArrowLeft /> <span>Treehouse</span></button>
         <div className="quest-info">
           <div className="quest-progress">
             <span>Maze {run.level + 1} of {mazes.length}</span>
             <span><Image src="/carrot-quest/lettuce.webp" alt="Lettuce" width={28} height={28} unoptimized /> {run.eaten.length}/3</span>
           </div>
-          <h2>{won ? 'Crunch, crunch!' : status}</h2>
+          <h2>{status}</h2>
           <p>Tap the sides to turn. Tap the middle to walk.</p>
           <span className="sr-only" role="status">
-            {won ? 'Wilfred found the carrot.' : `${status} Open paths ${moves.map(dir => openings[dir]).join(', ')}.`}
+            {`${status} Open paths ${moves.map(dir => openings[dir]).join(', ')}.`}
           </span>
         </div>
         <div className="quest-pad">
@@ -159,7 +166,7 @@ export default function CarrotQuest() {
             return (
               <button key={dir} className={hint === dir ? 'garden-button gold' : 'garden-button'} style={{ gridArea: dir }}
                 ref={dir === 'up' ? forwardButton : null}
-                aria-label={commands[dir]} title={commands[dir]} disabled={won}
+                aria-label={commands[dir]} title={commands[dir]}
                 onPointerDown={event => {
                   if (!event.isPrimary || event.button !== 0) return;
                   // Keep a winning press from taking focus off the Next button.
@@ -177,11 +184,10 @@ export default function CarrotQuest() {
               </button>
             );
           })}
-          <Image src="/carrot-quest/front.webp" alt="" width={62} height={62} unoptimized />
         </div>
-        <div className="quest-tools">
-          <button className="garden-button gold" disabled={won} onClick={() => act('sniff')}
+        <button className="garden-button gold quest-sniff" onClick={() => act('sniff')}
             title="Guide Wilfred for three steps"><Wind aria-hidden="true" /> Sniff</button>
+        <div className="quest-tools">
           <button className="garden-button soft" aria-label="Restart maze" title="Restart maze"
             onClick={() => { release(); act('restart'); }}><RotateCcw /></button>
           <button className="garden-button soft" aria-pressed={sound} aria-label="Sound"
@@ -190,7 +196,7 @@ export default function CarrotQuest() {
             {sound ? <Volume2 /> : <VolumeX />}
           </button>
         </div>
-      </section>
+      </section>}
     </div>
   );
 }
