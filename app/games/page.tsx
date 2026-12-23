@@ -6,6 +6,7 @@ import GardenPage from '@/components/GardenPage';
 export const metadata = { title: 'Garden Games | Kid Garden' };
 
 const games = [
+  ['carrot-quest', 'Carrot Quest', '#bd5b14'],
   ['falcon-racing', 'Falcon Racing', '#286caa'],
   ['memory-match', 'Memory Match', '#735bb7'],
   ['garden-game', 'Frog Invaders', '#087d81'],

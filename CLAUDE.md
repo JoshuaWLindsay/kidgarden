@@ -28,7 +28,7 @@ All pages live under `app/` using Next.js App Router conventions. Each subdirect
 
 ### Home (`/`)
 
-`app/page.tsx` is a full-screen iframe around the garden map in `public/garden-hub/` (plain HTML, CSS and JS, same pattern as Explore Garden below). The `destinations` array in `hub.js` is the directory of every activity route; keep it, and the five fallback anchors in `index.html`, in step with the routes under `app/`. The page sets no metadata of its own, so the title comes from `app/layout.tsx`.
+`app/page.tsx` is a full-screen iframe around the garden map in `public/garden-hub/` (plain HTML, CSS and JS, same pattern as Explore Garden below). The `destinations` array in `hub.js` is the directory of every activity route; keep it, and the six fallback anchors in `index.html`, in step with the routes under `app/`. The page sets no metadata of its own, so the title comes from `app/layout.tsx`.
 
 ### Explore Garden (`/explore`)
 
@@ -45,7 +45,7 @@ Same pattern again: each of the three pages is a full-screen iframe around one s
 ### React activities
 
 - `components/GardenPage.tsx` provides the map backdrop, title and navigation. Shared styles live in `app/garden.css`.
-- `app/games/page.tsx` is the illustrated directory of eight games. Keep its paths and labels aligned with the home map.
+- `app/games/page.tsx` is the illustrated directory of nine games. Keep its paths and labels aligned with the home map.
 - Frog Invaders, Hawk Garden and Shark Frenzy use `components/GameIntro.tsx` for start and result screens and `lib/game-art.ts` for canvas sprites. Keep React state for the displayed scores and refs for frame updates. Clean up keyboard and animation handlers on unmount.
 - Pollinator Path uses a responsive CSS grid with a keyboard and touch direction pad.
 - `components/FieldGuide.tsx` renders the three nature guides from each route's entry data. Coloring Pages keeps printable downloads separate from the online coloring game.

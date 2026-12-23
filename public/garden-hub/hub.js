@@ -4,6 +4,7 @@ const viewport=$('viewport'), scene=$('scene'), panel=$('panel'), content=$('con
 const destinations=[
  ['games','Games','games','#735bb7'],
  ['explore','Explore Garden','search','#237549'],
+ ['carrot-quest','Carrot Quest','carrot','#bd5b14'],
  ['falcon-racing','Falcon Racing','wing','#286caa'],
  ['garden-game','Frog Invaders','frog','#087d81'],
  ['pollinator-path','Pollinator Path','search','#a16623'],
@@ -115,7 +116,7 @@ function links(items){
 }
 $('all').onclick=()=>{
  startPanel('All activities');
- for(const [title,items] of [['Play',destinations.slice(2,9)],['Create',destinations.slice(9,11)],['Explore',[destinations[1],...destinations.slice(11)]]]){
+ for(const [title,items] of [['Play',destinations.slice(2,10)],['Create',destinations.slice(10,12)],['Explore',[destinations[1],...destinations.slice(12)]]]){
   node('h3',content,'',title);links(items);
  }
  openPanel();

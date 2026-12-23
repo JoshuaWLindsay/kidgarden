@@ -68,11 +68,11 @@ wingbeats timed to the model's `Flap` clip). Run `node scripts/test-falcon-race.
 
 ### Home map
 
-The home page is an illustrated garden map: five places to tap (Games, Explore Garden,
+The home page is an illustrated garden map: six places to tap (Games, Carrot Quest, Explore Garden,
 Falcon Racing, Coloring and Frog Invaders), an **All activities** directory of every route,
 and three tiny friends to find. It is a static page in `public/garden-hub/`, shown through an
 iframe by `app/page.tsx`; open `/garden-hub/index.html` to view it on its own. When a route is
-added or renamed, update the `destinations` list in `hub.js` (and the five anchors in
+added or renamed, update the `destinations` list in `hub.js` (and the six anchors in
 `index.html` if it is one of the places on the map). Finds, visited places and the motion
 setting are kept in browser local storage under `kidgarden-hub-v1`.
 
@@ -87,7 +87,7 @@ Open `/explore` to tap through the garden panorama. It is a static page in `publ
 ### Games and field guides
 
 The React activities share the map background, heading and navigation in
-`components/GardenPage.tsx` and `app/garden.css`. The eight game choices are in
+`components/GardenPage.tsx` and `app/garden.css`. The nine game choices are in
 `app/games/page.tsx`. Each cover in `public/game-art/` uses its route name.
 The directory also contains the playfield backgrounds and transparent animal sprites.
 
@@ -103,3 +103,15 @@ The directory also contains the playfield backgrounds and transparent animal spr
 Garden Habitats and Guinea Pig Garden pages. Each entry has a picture, a short
 description and a question with a revealable answer. Coloring Pages links to
 the original PNGs for printing or downloading and to the online coloring game.
+
+### Carrot Quest
+
+Open `/carrot-quest` or choose Carrot Quest by the treehouse ladder. Help Wilfred
+find the carrot in each of five magnetic tile mazes. Tap toward a passage, swipe,
+hold the on-screen arrows, or use WASD or the keyboard arrows. Sniff reveals the
+next three steps. Lettuce is optional, and restarting a maze keeps the previous
+mazes’ leaves.
+
+`lib/carrot-quest.ts` builds the mazes and handles movement. The SVG board and
+controls live in `app/carrot-quest/`. Run `node scripts/test-carrot-quest.cjs` to
+check every passage, hint, pickup and level transition.
